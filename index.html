@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CRISPR en tres niveles</title>
+<meta name="description" content="Clase interactiva sobre CRISPR en tres niveles: las letras del ADN, la bacteria que guarda un recuerdo y el Duelo CRISPR.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&family=IBM+Plex+Mono:wght@400;600&family=Source+Sans+3:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+:root{
+  --fondo:#06100e; --panel:#0d1c1a; --borde:#1c312e;
+  --bacteria:#5fe3c0; --fago:#ff5d7a; --pam:#ffc247;
+  --texto:#e8f3f0; --tenue:#8ba6a1;
+  --display:"Bricolage Grotesque",Georgia,serif;
+  --cuerpo:"Source Sans 3",system-ui,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,monospace;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:var(--fondo);color:var(--texto);font-family:var(--cuerpo);font-size:17px;line-height:1.55;
+  background-image:radial-gradient(ellipse 90% 45% at 50% -8%,rgba(95,227,192,.12),transparent 70%)}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0}
+main{max-width:760px;margin:0 auto;padding:28px 16px 64px}
+a{color:var(--bacteria)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--tenue);margin:0 0 10px}
+h1{font-size:clamp(36px,8.5vw,58px);font-weight:800;line-height:.98;letter-spacing:-.025em}
+h1 em{font-style:normal;color:var(--bacteria)}
+.bajada{color:var(--tenue);margin:14px 0 6px;max-width:60ch}
+.totales{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 28px}
+.chip{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--tenue);
+  border:1px solid var(--borde);border-radius:999px;padding:6px 12px}
+
+.nivel{display:block;background:var(--panel);border:1px solid var(--borde);border-radius:16px;padding:22px 20px;
+  margin-bottom:14px;text-decoration:none;color:inherit;transition:border-color .15s,transform .15s}
+.nivel:hover{border-color:var(--bacteria);transform:translateY(-2px)}
+.nivel:focus-visible{outline:2px solid var(--pam);outline-offset:3px}
+.fila{display:flex;align-items:flex-start;gap:16px}
+.num{font-family:var(--display);font-size:46px;font-weight:800;line-height:.8;color:var(--borde);flex:none;width:58px}
+.n1 .num{color:#1f4a42} .n2 .num{color:#4a3a18} .n3 .num{color:#4a1a26}
+.cuerpo-nivel{flex:1;min-width:0}
+.meta{font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--tenue);margin:0 0 6px}
+.n1 .meta{color:var(--bacteria)} .n2 .meta{color:var(--pam)} .n3 .meta{color:var(--fago)}
+.nivel h2{font-size:24px;font-weight:800;letter-spacing:-.01em;margin-bottom:8px}
+.nivel p{margin:0 0 12px;color:var(--tenue)}
+.aprende{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+.aprende li{font-family:var(--mono);font-size:11px;color:var(--tenue);border:1px solid var(--borde);
+  border-radius:6px;padding:4px 9px}
+.entrar{display:inline-block;margin-top:14px;font-weight:600;color:var(--bacteria)}
+.n2 .entrar{color:var(--pam)} .n3 .entrar{color:var(--fago)}
+.estado{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--bacteria);margin-left:10px}
+
+.nota{margin-top:30px;border-top:1px solid var(--borde);padding-top:22px}
+.nota h2{font-size:20px;margin-bottom:12px}
+.nota p{color:var(--tenue);margin:0 0 12px;max-width:62ch}
+.nota b{color:var(--texto);font-weight:600}
+.hilo{font-family:var(--mono);font-size:13px;color:var(--pam);letter-spacing:.06em;
+  border:1px solid var(--borde);border-radius:10px;padding:12px 14px;overflow-x:auto;white-space:nowrap}
+footer{margin-top:36px;font-size:13px;color:var(--tenue)}
+</style>
+</head>
+<body>
+<main>
+
+<header>
+  <p class="eyebrow">Clase · edición genética</p>
+  <h1>CRISPR en <em>tres niveles</em></h1>
+  <p class="bajada">De no saber qué es el ADN a tomar las decisiones de una bacteria bajo ataque viral. Cada nivel se resuelve en pantalla, guarda el avance en este navegador y prepara el siguiente. Empiecen por el 1.</p>
+  <div class="totales">
+    <span class="chip">45 a 60 minutos en total</span>
+    <span class="chip">Sin conocimientos previos</span>
+    <span class="chip">Funciona en celular</span>
+  </div>
+</header>
+
+<a class="nivel n1" href="nivel-1.html" data-clave="crispr-nivel-1" data-total="6">
+  <div class="fila">
+    <span class="num">01</span>
+    <div class="cuerpo-nivel">
+      <p class="meta">6 pasos · unos 10 minutos</p>
+      <h2>Las letras del ADN</h2>
+      <p>Reconocer a la bacteria, al virus y a la molécula de ADN. Aprender que las letras se emparejan siempre igual y buscar a mano una secuencia dentro de una hebra.</p>
+      <ul class="aprende">
+        <li>bacteria</li><li>bacteriófago</li><li>A-T, G-C</li><li>comparar letra por letra</li>
+      </ul>
+      <span class="entrar">Empezar el nivel 1 →</span><span class="estado"></span>
+    </div>
+  </div>
+</a>
+
+<a class="nivel n2" href="nivel-2.html" data-clave="crispr-nivel-2" data-total="8">
+  <div class="fila">
+    <span class="num">02</span>
+    <div class="cuerpo-nivel">
+      <p class="meta">8 pasos · unos 15 minutos</p>
+      <h2>La bacteria guarda un recuerdo</h2>
+      <p>Qué pasa cuando el virus inyecta su ADN: el archivo CRISPR, el recuerdo que se guarda, la guía, la tijera Cas9 y la señal que impide que la bacteria se corte a sí misma.</p>
+      <ul class="aprende">
+        <li>lisis</li><li>espaciador</li><li>guía de ARN</li><li>Cas9</li><li>PAM</li>
+      </ul>
+      <span class="entrar">Empezar el nivel 2 →</span><span class="estado"></span>
+    </div>
+  </div>
+</a>
+
+<a class="nivel n3" href="nivel-3.html" data-clave="crispr-nivel-3" data-total="5">
+  <div class="fila">
+    <span class="num">03</span>
+    <div class="cuerpo-nivel">
+      <p class="meta">5 decisiones · 20 minutos más discusión</p>
+      <h2>Duelo CRISPR</h2>
+      <p>El caso real: <i>Streptococcus thermophilus</i>, la bacteria del yogur, contra el fago 2972. El estudiante decide por la bacteria, y en una ronda cambia de bando para atacar con el virus. Trae glosario de 20 términos.</p>
+      <ul class="aprende">
+        <li>autoinmunidad</li><li>región semilla</li><li>mutación de escape</li><li>adaptación cebada</li><li>anti-CRISPR</li>
+      </ul>
+      <span class="entrar">Jugar el nivel 3 →</span><span class="estado"></span>
+    </div>
+  </div>
+</a>
+
+<section class="nota">
+  <h2>Cómo se encadenan</h2>
+  <p>Los tres niveles comparten un hilo conductor concreto: una secuencia de siete letras.</p>
+  <p class="hilo">nivel 1: aparece → nivel 2: se explica → nivel 3: decide el duelo</p>
+  <p>En el último paso del nivel 1 el estudiante distingue <b>TTAGAAA</b> de una secuencia casi idéntica, sin saber todavía qué es. En el nivel 2 descubre que esas letras son el PAM, la señal que le da permiso a Cas9 para cortar. En el nivel 3 esa misma señal decide quién sobrevive, y mutarla es la jugada con la que el virus escapa.</p>
+  <p>Si el grupo es grande, el nivel 3 funciona bien por equipos: un grupo defiende a la bacteria, otro ataca con el virus, y se discute cada decisión antes de tocar la pantalla.</p>
+</section>
+
+<footer>Caso basado en Barrangou y colaboradores, <i>Science</i>, 2007.</footer>
+
+</main>
+<script>
+// Marca en cada tarjeta el avance guardado de ese nivel en este navegador.
+document.querySelectorAll(".nivel").forEach(a => {
+  let d = null;
+  try { d = JSON.parse(localStorage.getItem(a.dataset.clave)); } catch(e){}
+  if (!d || typeof d.i !== "number") return;
+  const total = Number(a.dataset.total);
+  const s = a.querySelector(".estado");
+  if (d.i >= total) s.textContent = "✓ terminado";
+  else if (d.i > 0 || (d.resultados || []).length) s.textContent = "en curso · " + (d.i + 1) + "/" + total;
+});
+</script>
+</body>
+</html>

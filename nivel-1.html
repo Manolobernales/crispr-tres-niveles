@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Las letras del ADN · CRISPR en tres niveles</title>
+<meta name="description" content="Nivel 1 de CRISPR en tres niveles: bacteria, virus y ADN; las parejas A-T y G-C; buscar una secuencia en una hebra.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&family=IBM+Plex+Mono:wght@400;600&family=Source+Sans+3:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+:root{
+  --fondo:#06100e; --panel:#0d1c1a; --borde:#1c312e;
+  --bacteria:#5fe3c0; --fago:#ff5d7a; --pam:#ffc247;
+  --texto:#e8f3f0; --tenue:#8ba6a1;
+  --display:"Bricolage Grotesque",Georgia,serif;
+  --cuerpo:"Source Sans 3",system-ui,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,monospace;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:var(--fondo);color:var(--texto);font-family:var(--cuerpo);font-size:17px;line-height:1.55;
+  background-image:radial-gradient(ellipse 80% 50% at 50% -10%,rgba(95,227,192,.10),transparent 70%)}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0}
+main{max-width:720px;margin:0 auto;padding:24px 16px 64px}
+.volver{display:inline-block;margin-bottom:18px;font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--tenue);text-decoration:none}
+.volver:hover{color:var(--bacteria)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<a class="volver" href="index.html">← Los tres niveles</a>
+
+<style>
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--tenue);margin:0 0 8px}
+h1{font-size:clamp(32px,7.5vw,50px);font-weight:800;line-height:1;letter-spacing:-.02em}
+h1 em{font-style:normal;color:var(--bacteria)}
+.bajada{color:var(--tenue);margin:12px 0 24px;max-width:58ch}
+</style>
+<header>
+  <p class="eyebrow">Nivel 1 de 3 · antes del Duelo CRISPR</p>
+  <h1>Las <em>letras</em> del ADN</h1>
+  <p class="bajada">Seis pasos para tener claras las piezas del juego: quién es la bacteria, quién es el virus y por qué el ADN se puede leer como un renglón de letras. No hace falta saber nada de biología para empezar.</p>
+</header>
+
+<style>
+.marcador{display:flex;align-items:center;gap:10px;margin:0 0 14px;font-family:var(--mono);font-size:12px;
+  letter-spacing:.08em;text-transform:uppercase;color:var(--tenue)}
+.pasos{display:flex;gap:6px;flex:1}
+.paso{height:6px;flex:1;background:var(--borde);border-radius:3px}
+.paso.hecho{background:var(--bacteria)}
+.paso.fallo{background:var(--fago)}
+.paso.ahora{background:var(--pam)}
+</style>
+<div class="marcador">
+  <span id="contador">Paso 1 / 6</span>
+  <span class="pasos" id="pasos" aria-hidden="true"></span>
+</div>
+
+<style>
+.tablero{background:var(--panel);border:1px solid var(--borde);border-radius:14px;padding:20px 18px}
+.titulo-paso{font-family:var(--mono);font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--pam);margin:0 0 6px}
+h2{font-size:25px;font-weight:800;letter-spacing:-.01em}
+.enunciado{color:var(--tenue);margin:10px 0 18px}
+.figuras{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.fig{background:#0a1715;border:1px solid var(--borde);border-radius:12px;padding:12px 8px;cursor:pointer;
+  font:inherit;color:var(--texto);transition:border-color .15s,background .15s}
+.fig svg{display:block;width:100%;height:auto;margin:0 auto 8px}
+.fig span{display:block;font-size:13px;color:var(--tenue)}
+.letras{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.letra{background:#0a1715;border:1px solid var(--borde);border-radius:12px;padding:18px 0;cursor:pointer;
+  font:600 30px var(--mono);color:var(--texto);transition:border-color .15s,background .15s}
+.bloques{display:flex;flex-direction:column;gap:8px}
+.bloque{background:#0a1715;border:1px solid var(--borde);border-radius:10px;padding:12px 14px;cursor:pointer;
+  font:600 16px/1.3 var(--mono);color:var(--texto);letter-spacing:.14em;text-align:left;
+  overflow-x:auto;white-space:nowrap;transition:border-color .15s,background .15s}
+.fig:hover:not(:disabled),.letra:hover:not(:disabled),.bloque:hover:not(:disabled){border-color:var(--bacteria);background:#0e211d}
+.fig:focus-visible,.letra:focus-visible,.bloque:focus-visible{outline:2px solid var(--pam);outline-offset:2px}
+.fig:disabled,.letra:disabled,.bloque:disabled{cursor:default;opacity:.45}
+.bien{border-color:var(--bacteria)!important;background:#0f2a24!important;opacity:1!important}
+.mal{border-color:var(--fago)!important;background:#2a1119!important;opacity:1!important}
+.guia{background:#132a26;border:1px dashed var(--bacteria);border-radius:10px;padding:12px 14px;margin-bottom:14px;
+  font:600 17px var(--mono);letter-spacing:.2em;color:var(--bacteria);text-align:center;overflow-x:auto;white-space:nowrap}
+.guia small{display:block;font:400 12px var(--cuerpo);letter-spacing:.04em;color:var(--tenue);margin-bottom:5px}
+.veredicto{margin-top:16px;border-left:3px solid var(--borde);padding:2px 0 2px 14px}
+.veredicto h3{font-size:17px;font-weight:800;margin-bottom:4px}
+.veredicto.ok h3{color:var(--bacteria)} .veredicto.no h3{color:var(--fago)}
+.veredicto p{margin:0;color:var(--tenue)}
+.avanzar{margin-top:16px;background:var(--bacteria);color:#06100e;border:0;border-radius:10px;padding:12px 20px;
+  font:600 16px var(--cuerpo);cursor:pointer}
+.avanzar:focus-visible{outline:2px solid var(--pam);outline-offset:2px}
+.oculto{display:none}
+.enlace-final{display:inline-block;margin-top:12px;color:var(--pam);font-weight:600}
+</style>
+<section class="tablero" id="tablero" aria-live="polite">
+  <p class="titulo-paso" id="titulo">Paso 1 · Las piezas</p>
+  <h2 id="pregunta">¿Cuál de los tres es el virus?</h2>
+  <p class="enunciado" id="enunciado">Uno es una bacteria, otro es un virus que ataca bacterias y el tercero es una molécula de ADN. Tócala para responder.</p>
+  <div id="zona"></div>
+  <div class="veredicto oculto" id="veredicto"></div>
+  <button class="avanzar oculto" id="avanzar">Siguiente paso</button>
+</section>
+
+<script>
+const SVG_BACTERIA = '<svg viewBox="0 0 120 90" aria-hidden="true"><g fill="#113029" stroke="#5fe3c0" stroke-width="3"><circle cx="30" cy="52" r="20"/><circle cx="62" cy="40" r="22"/><circle cx="94" cy="54" r="19"/></g></svg>';
+const SVG_FAGO = '<svg viewBox="0 0 120 90" aria-hidden="true"><g fill="#2a0f17" stroke="#ff5d7a" stroke-width="3"><polygon points="60,6 84,20 84,46 60,60 36,46 36,20"/><rect x="54" y="60" width="12" height="18" fill="none"/></g><path d="M50 78 l-12 10 M70 78 l12 10 M56 80 l-5 12 M64 80 l5 12" stroke="#ff5d7a" stroke-width="3" fill="none"/></svg>';
+const SVG_ADN = '<svg viewBox="0 0 120 90" aria-hidden="true"><g stroke="#ffc247" stroke-width="3" fill="none"><path d="M34 8 C70 26 34 64 70 82"/><path d="M86 8 C50 26 86 64 50 82"/><path d="M40 22 h38 M36 44 h48 M44 66 h36"/></g></svg>';
+
+const PASOS = [
+  { titulo: "Paso 1 · Las piezas", pregunta: "¿Cuál de los tres es el virus?",
+    enunciado: "Uno es una bacteria, otro es un virus que ataca bacterias y el tercero es una molécula de ADN. Tócala para responder.",
+    tipo: "figuras",
+    opciones: [
+      { svg: SVG_BACTERIA, pie: "Forma redonda, en cadena", bien: false,
+        titulo: "Esa es la bacteria", texto: "Es un <i>Streptococcus</i>: bolitas pegadas en cadena. Una bacteria es un ser vivo de una sola célula; come, crece y se divide. El virus es el otro, el de cabeza con patas." },
+      { svg: SVG_FAGO, pie: "Cabeza, cola y patas", bien: true,
+        titulo: "Correcto", texto: "Es un bacteriófago: un virus que solo infecta bacterias. Se posa sobre ella con sus patas e inyecta su ADN por la cola, como una jeringa. No es un ser vivo completo: no puede reproducirse solo." },
+      { svg: SVG_ADN, pie: "Dos hebras enrolladas", bien: false,
+        titulo: "Eso es el ADN", texto: "Son dos hebras enrolladas una sobre otra, la famosa doble hélice. Es la molécula donde está escrita la información; no ataca a nadie. El virus es el de cabeza con patas." }
+    ] },
+  { titulo: "Paso 2 · Las piezas", pregunta: "¿Y cuál es la molécula de ADN?",
+    enunciado: "La bacteria tiene ADN, el virus tiene ADN y tú también. Es la molécula donde está escrita la información de un ser vivo.",
+    tipo: "figuras",
+    opciones: [
+      { svg: SVG_ADN, pie: "Dos hebras enrolladas", bien: true,
+        titulo: "Correcto", texto: "La doble hélice: dos hebras enrolladas, unidas por peldaños. Cada peldaño es un par de letras, y por eso el largo del ADN se mide en pares de bases. El virus de este curso tiene 34 704." },
+      { svg: SVG_BACTERIA, pie: "Forma redonda, en cadena", bien: false,
+        titulo: "Esa es la bacteria", texto: "La bacteria <i>contiene</i> ADN adentro, pero no es ADN. El ADN es el dibujo de las dos hebras enrolladas." },
+      { svg: SVG_FAGO, pie: "Cabeza, cola y patas", bien: false,
+        titulo: "Ese es el virus", texto: "El virus lleva su ADN guardado dentro de la cabeza, pero él no es ADN. Busca el dibujo de las dos hebras enrolladas." }
+    ] },
+  { titulo: "Paso 3 · Las cuatro letras", pregunta: "¿Con qué letra se empareja la A?",
+    enunciado: "El ADN se escribe con cuatro letras: <b>A, T, G y C</b>. En la doble hélice, cada letra de una hebra se empareja siempre con la misma letra de la otra. No hay excepciones.",
+    tipo: "letras",
+    opciones: [
+      { letra: "A", bien: false, titulo: "No", texto: "Una letra nunca se empareja consigo misma. La A siempre va con la T." },
+      { letra: "T", bien: true, titulo: "Correcto", texto: "A con T, siempre. Esa regla fija es la que permite copiar el ADN: con una hebra se puede reconstruir la otra sin error." },
+      { letra: "G", bien: false, titulo: "No", texto: "La G tiene su propia pareja, que es la C. A la A le corresponde la T." },
+      { letra: "C", bien: false, titulo: "No", texto: "La C se empareja con la G. A la A le corresponde la T." }
+    ] },
+  { titulo: "Paso 4 · Las cuatro letras", pregunta: "¿Y con qué letra se empareja la G?",
+    enunciado: "Quedan dos letras por emparejar. Si A va con T, la respuesta se deduce sola.",
+    tipo: "letras",
+    opciones: [
+      { letra: "A", bien: false, titulo: "No", texto: "La A ya tiene pareja: la T. A la G le toca la C." },
+      { letra: "T", bien: false, titulo: "No", texto: "La T está ocupada con la A. A la G le toca la C." },
+      { letra: "G", bien: false, titulo: "No", texto: "Ninguna letra se empareja consigo misma. A la G le toca la C." },
+      { letra: "C", bien: true, titulo: "Correcto", texto: "Solo hay dos parejas posibles: A-T y G-C. Con esas dos reglas puedes escribir la hebra de enfrente de cualquier ADN del mundo." }
+    ] },
+  { titulo: "Paso 5 · Buscar en la hebra", pregunta: "¿En qué tramo está la secuencia buscada?",
+    enunciado: "Aquí está un pedazo del ADN de un virus, partido en cinco tramos. Busca el tramo que diga exactamente lo mismo que la secuencia de arriba.",
+    guia: "GATCAC", guiaPie: "Secuencia buscada",
+    tipo: "bloques",
+    opciones: [
+      { seq: "CTGTAC", bien: false, titulo: "No es ese", texto: "Compara letra por letra desde el inicio: empieza con C, y la buscada empieza con G." },
+      { seq: "GACTTG", bien: false, titulo: "Casi", texto: "Empieza bien, con G y A, pero la tercera letra no coincide: aquí dice C y la buscada dice T." },
+      { seq: "GATCAC", bien: true, titulo: "Correcto", texto: "Coincide letra por letra. Eso es todo lo que hace una guía molecular: recorrer la hebra comparando hasta encontrar el tramo idéntico." },
+      { seq: "TTAGCC", bien: false, titulo: "No es ese", texto: "Ninguna letra coincide en su posición. La buscada empieza con G." },
+      { seq: "ACGGTA", bien: false, titulo: "No es ese", texto: "Tiene las mismas letras pero en otro orden, y el orden es justamente lo que importa." }
+    ] },
+  { titulo: "Paso 6 · Una sola letra", pregunta: "Ahora hay dos tramos casi iguales. ¿Cuál es el correcto?",
+    enunciado: "Mira con cuidado: dos tramos se diferencian en una sola letra. Esa diferencia mínima va a ser decisiva en el ejercicio final.",
+    guia: "TTAGAAA", guiaPie: "Secuencia buscada",
+    tipo: "bloques",
+    opciones: [
+      { seq: "CTGTACT", bien: false, titulo: "No es ese", texto: "Empieza con C. La buscada empieza con dos T." },
+      { seq: "TTAGAAC", bien: false, titulo: "Se diferencia en una letra", texto: "Las seis primeras calzan, pero la última no: aquí dice C y la buscada termina en A. Una sola letra distinta y ya no es la misma secuencia. De eso vive el virus para escapar." },
+      { seq: "TTAGAAA", bien: true, titulo: "Correcto", texto: "Las siete letras coinciden. Esta secuencia en particular, TTAGAAA, va a reaparecer en el ejercicio final: es la señal que le dice a la tijera molecular que puede cortar ahí." },
+      { seq: "TTGAAAA", bien: false, titulo: "Se diferencia en dos letras", texto: "La tercera y la cuarta están cambiadas de lugar. Al comparar, el orden manda." }
+    ] }
+];
+
+function barajar(n){
+  const a = Array.from({length:n}, (_,i) => i);
+  for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); const t = a[i]; a[i] = a[j]; a[j] = t; }
+  return a;
+}
+let orden = [];
+const el = id => document.getElementById(id);
+let estado = { i: 0, resultados: [] };
+
+function pintarPasos(){
+  el("pasos").innerHTML = PASOS.map((_, n) => {
+    const r = estado.resultados[n];
+    const c = r === undefined ? (n === estado.i ? "ahora" : "") : (r ? "hecho" : "fallo");
+    return '<span class="paso ' + c + '"></span>';
+  }).join("");
+  el("contador").textContent = estado.i < PASOS.length ? "Paso " + (estado.i + 1) + " / " + PASOS.length : "Terminado";
+}
+
+function pintar(){
+  const p = PASOS[estado.i];
+  el("titulo").textContent = p.titulo;
+  el("pregunta").textContent = p.pregunta;
+  el("enunciado").innerHTML = p.enunciado;
+  el("veredicto").classList.add("oculto");
+  el("avanzar").classList.add("oculto");
+  const z = el("zona");
+  z.innerHTML = "";
+  if (p.guia) {
+    const g = document.createElement("div");
+    g.className = "guia";
+    g.innerHTML = "<small>" + p.guiaPie + "</small>" + p.guia.split("").join(" ");
+    z.appendChild(g);
+  }
+  const caja = document.createElement("div");
+  caja.className = p.tipo === "figuras" ? "figuras" : p.tipo === "letras" ? "letras" : "bloques";
+  orden = barajar(p.opciones.length);
+  orden.forEach(idx => {
+    const o = p.opciones[idx];
+    const b = document.createElement("button");
+    b.type = "button";
+    if (p.tipo === "figuras") { b.className = "fig"; b.innerHTML = o.svg + "<span>" + o.pie + "</span>"; }
+    else if (p.tipo === "letras") { b.className = "letra"; b.textContent = o.letra; }
+    else { b.className = "bloque"; b.textContent = o.seq.split("").join(" "); }
+    b.addEventListener("click", () => responder(idx));
+    caja.appendChild(b);
+  });
+  z.appendChild(caja);
+  pintarPasos();
+}
+
+function responder(n){
+  const p = PASOS[estado.i], o = p.opciones[n];
+  if (estado.resultados[estado.i] === undefined) estado.resultados[estado.i] = !!o.bien;
+  const bs = el("zona").querySelectorAll("button");
+  const v = el("veredicto");
+  v.className = "veredicto " + (o.bien ? "ok" : "no");
+  v.innerHTML = "<h3>" + o.titulo + "</h3><p>" + o.texto + "</p>";
+  v.classList.remove("oculto");
+  const pos = orden.indexOf(n);
+  bs[pos].classList.add(o.bien ? "bien" : "mal");
+  if (o.bien) {
+    bs.forEach(b => { b.disabled = true; });
+    el("avanzar").textContent = estado.i === PASOS.length - 1 ? "Ver cierre" : "Siguiente paso";
+    el("avanzar").classList.remove("oculto");
+  } else {
+    bs[pos].disabled = true;
+  }
+  pintarPasos();
+  guardar();
+}
+
+function cierre(){
+  const limpio = estado.resultados.filter(Boolean).length;
+  el("titulo").textContent = "Nivel 1 terminado";
+  el("pregunta").textContent = "Ya tienes las piezas";
+  el("enunciado").innerHTML = "Resolviste los " + limpio + " pasos. Sabes quién es la bacteria, quién es el virus, que el ADN se escribe con cuatro letras que se emparejan siempre igual, y que buscar una secuencia es comparar letra por letra hasta encontrar el tramo idéntico.";
+  el("zona").innerHTML = "";
+  const v = el("veredicto");
+  v.className = "veredicto ok";
+  v.innerHTML = "<h3>Lo que viene</h3><p>En el nivel 2 vas a ver qué pasa cuando el virus inyecta su ADN dentro de la bacteria, y cómo ella guarda un pedazo de ese ADN como recuerdo. En el nivel 3 juegas el duelo completo.</p><a class=\"enlace-final\" href=\"nivel-2.html\">Ir al nivel 2 →</a>";
+  v.classList.remove("oculto");
+  const b = el("avanzar");
+  b.textContent = "Empezar de nuevo";
+  b.classList.remove("oculto");
+  pintarPasos();
+}
+
+el("avanzar").addEventListener("click", () => {
+  if (estado.i >= PASOS.length) { estado = { i: 0, resultados: [] }; pintar(); guardar(); return; }
+  estado.i++;
+  if (estado.i >= PASOS.length) cierre(); else pintar();
+  guardar();
+  el("tablero").scrollIntoView({ block: "start", behavior: "smooth" });
+});
+
+// Avance guardado en el navegador del estudiante (localStorage).
+const CLAVE = "crispr-nivel-1";
+function guardar(){ try { localStorage.setItem(CLAVE, JSON.stringify(estado)); } catch(e){} }
+function iniciar(d){
+  if (d && Array.isArray(d.resultados) && typeof d.i === "number") estado = d;
+  if (estado.i >= PASOS.length) cierre(); else pintar();
+}
+let previo = null;
+try { previo = JSON.parse(localStorage.getItem(CLAVE)); } catch(e){}
+iniciar(previo);
+</script>
+</main>
+</body>
+</html>

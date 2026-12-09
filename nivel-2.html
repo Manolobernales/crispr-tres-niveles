@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>La bacteria guarda un recuerdo · CRISPR en tres niveles</title>
+<meta name="description" content="Nivel 2 de CRISPR en tres niveles: lisis, archivo CRISPR, espaciador, guía de ARN, Cas9 y la señal PAM.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&family=IBM+Plex+Mono:wght@400;600&family=Source+Sans+3:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+:root{
+  --fondo:#06100e; --panel:#0d1c1a; --borde:#1c312e;
+  --bacteria:#5fe3c0; --fago:#ff5d7a; --pam:#ffc247;
+  --texto:#e8f3f0; --tenue:#8ba6a1;
+  --display:"Bricolage Grotesque",Georgia,serif;
+  --cuerpo:"Source Sans 3",system-ui,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,monospace;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:var(--fondo);color:var(--texto);font-family:var(--cuerpo);font-size:17px;line-height:1.55;
+  background-image:radial-gradient(ellipse 80% 50% at 50% -10%,rgba(255,194,71,.08),transparent 70%)}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0}
+main{max-width:720px;margin:0 auto;padding:24px 16px 64px}
+.volver{display:inline-block;margin-bottom:18px;font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--tenue);text-decoration:none}
+.volver:hover{color:var(--pam)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<a class="volver" href="index.html">← Los tres niveles</a>
+
+<style>
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--tenue);margin:0 0 8px}
+h1{font-size:clamp(32px,7.5vw,50px);font-weight:800;line-height:1;letter-spacing:-.02em}
+h1 em{font-style:normal;color:var(--pam)}
+.bajada{color:var(--tenue);margin:12px 0 20px;max-width:58ch}
+</style>
+<header>
+  <p class="eyebrow">Nivel 2 de 3 · serie CRISPR</p>
+  <h1>La bacteria guarda un <em>recuerdo</em></h1>
+  <p class="bajada">Ya sabes que el ADN se lee como letras y que buscar una secuencia es comparar letra por letra. Ahora sigue lo que pasa dentro de la bacteria cuando un virus la ataca, paso por paso, hasta entender cómo se defiende.</p>
+</header>
+
+<style>
+.escena{background:var(--panel);border:1px solid var(--borde);border-radius:14px;padding:16px 14px}
+.escena svg{display:block;width:100%;height:auto;max-width:500px;margin:0 auto}
+.pie-escena{text-align:center;font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;
+  color:var(--tenue);margin:8px 0 0}
+@keyframes fluye{to{stroke-dashoffset:-48}}
+.fluye{stroke-dasharray:6 6;animation:fluye 2.4s linear infinite}
+</style>
+<section class="escena" id="escena" aria-live="polite">
+  <div id="dibujo"></div>
+  <p class="pie-escena" id="pie-escena"></p>
+</section>
+
+<style>
+.marcador{display:flex;align-items:center;gap:10px;margin:20px 0 14px;font-family:var(--mono);font-size:12px;
+  letter-spacing:.08em;text-transform:uppercase;color:var(--tenue)}
+.pasos{display:flex;gap:6px;flex:1}
+.paso{height:6px;flex:1;background:var(--borde);border-radius:3px}
+.paso.hecho{background:var(--bacteria)}
+.paso.fallo{background:var(--fago)}
+.paso.ahora{background:var(--pam)}
+</style>
+<div class="marcador">
+  <span id="contador">Paso 1 / 8</span>
+  <span class="pasos" id="pasos" aria-hidden="true"></span>
+</div>
+
+<style>
+.tablero{background:var(--panel);border:1px solid var(--borde);border-radius:14px;padding:20px 18px}
+.titulo-paso{font-family:var(--mono);font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--pam);margin:0 0 6px}
+h2{font-size:25px;font-weight:800;letter-spacing:-.01em}
+.enunciado{color:var(--tenue);margin:10px 0 18px}
+.enunciado b{color:var(--texto)}
+.opciones{display:flex;flex-direction:column;gap:10px}
+.op{display:block;width:100%;text-align:left;background:#0a1715;color:var(--texto);border:1px solid var(--borde);
+  border-radius:10px;padding:13px 14px;font:inherit;cursor:pointer;transition:border-color .15s,background .15s}
+.op:hover:not(:disabled){border-color:var(--bacteria);background:#0e211d}
+.op:focus-visible{outline:2px solid var(--pam);outline-offset:2px}
+.op:disabled{cursor:default;opacity:.45}
+.op .seq{display:block;font-family:var(--mono);font-size:13px;letter-spacing:.1em;margin-top:7px;color:var(--tenue);
+  overflow-x:auto;white-space:nowrap;padding-bottom:2px}
+.op .seq mark{background:none;color:var(--pam);font-weight:600}
+.op.bien{border-color:var(--bacteria);background:#0f2a24;opacity:1}
+.op.mal{border-color:var(--fago);background:#2a1119;opacity:1}
+.veredicto{margin-top:16px;border-left:3px solid var(--borde);padding:2px 0 2px 14px}
+.veredicto h3{font-size:17px;font-weight:800;margin-bottom:4px}
+.veredicto.ok h3{color:var(--bacteria)} .veredicto.no h3{color:var(--fago)}
+.veredicto p{margin:0;color:var(--tenue)}
+.avanzar{margin-top:16px;background:var(--bacteria);color:#06100e;border:0;border-radius:10px;padding:12px 20px;
+  font:600 16px var(--cuerpo);cursor:pointer}
+.avanzar:focus-visible{outline:2px solid var(--pam);outline-offset:2px}
+.oculto{display:none}
+.enlace-final{display:inline-block;margin-top:12px;color:var(--fago);font-weight:600}
+</style>
+<section class="tablero" id="tablero" aria-live="polite">
+  <p class="titulo-paso" id="titulo">Paso 1 · El ataque</p>
+  <h2 id="pregunta">¿Qué le mete el virus a la bacteria?</h2>
+  <p class="enunciado" id="enunciado">El fago se posa sobre la bacteria, se sujeta con sus patas y usa la cola como jeringa.</p>
+  <div class="opciones" id="opciones"></div>
+  <div class="veredicto oculto" id="veredicto"></div>
+  <button class="avanzar oculto" id="avanzar">Siguiente paso</button>
+</section>
+
+<script>
+const ESC = {
+  infeccion: ['<svg viewBox="0 0 480 190" role="img" aria-label="Un fago sobre una bacteria le inyecta su ADN"><g fill="#113029" stroke="#5fe3c0" stroke-width="3"><circle cx="150" cy="128" r="46"/><circle cx="246" cy="138" r="34"/></g><g transform="translate(112,8)" fill="#2a0f17" stroke="#ff5d7a" stroke-width="3"><polygon points="38,0 66,16 66,48 38,64 10,48 10,16"/><rect x="32" y="64" width="12" height="20" fill="none"/></g><path d="M126 84 l-14 12 M166 84 l14 12" stroke="#ff5d7a" stroke-width="3" fill="none"/><path class="fluye" d="M150 88 q4 20 0 34 q-4 14 2 26" stroke="#ff5d7a" stroke-width="3" fill="none"/><text x="330" y="120" font-family="IBM Plex Mono,monospace" font-size="12" fill="#ff5d7a">ADN del virus</text><text x="330" y="140" font-family="IBM Plex Mono,monospace" font-size="12" fill="#5fe3c0">bacteria</text></svg>', "El virus inyecta y la bacteria recibe"],
+  archivo: ['<svg viewBox="0 0 480 190" role="img" aria-label="Archivo CRISPR dibujado como rombos de repetición alternados con cuadrados de recuerdo"><text x="20" y="34" font-family="IBM Plex Mono,monospace" font-size="12" fill="#8ba6a1">ARCHIVO CRISPR EN EL CROMOSOMA</text><g transform="translate(20,60)"><g fill="none" stroke="#8ba6a1" stroke-width="2.5"><polygon points="16,0 32,20 16,40 0,20"/><polygon points="120,0 136,20 120,40 104,20"/><polygon points="224,0 240,20 224,40 208,20"/><polygon points="328,0 344,20 328,40 312,20"/></g><rect x="36" y="4" width="64" height="32" rx="5" fill="#113029" stroke="#5fe3c0" stroke-width="2.5"/><rect x="140" y="4" width="64" height="32" rx="5" fill="#113029" stroke="#5fe3c0" stroke-width="2.5"/><rect x="244" y="4" width="64" height="32" rx="5" fill="#2a0f17" stroke="#ff5d7a" stroke-width="2.5" stroke-dasharray="5 4"/><text x="68" y="26" font-family="IBM Plex Mono,monospace" font-size="11" fill="#5fe3c0" text-anchor="middle">virus 1</text><text x="172" y="26" font-family="IBM Plex Mono,monospace" font-size="11" fill="#5fe3c0" text-anchor="middle">virus 2</text><text x="276" y="26" font-family="IBM Plex Mono,monospace" font-size="11" fill="#ff5d7a" text-anchor="middle">nuevo</text><text x="16" y="62" font-family="IBM Plex Mono,monospace" font-size="10" fill="#8ba6a1" text-anchor="middle">repetición</text><text x="68" y="62" font-family="IBM Plex Mono,monospace" font-size="10" fill="#5fe3c0" text-anchor="middle">recuerdo</text></g></svg>', "Repetición, recuerdo, repetición, recuerdo"],
+  guia: ['<svg viewBox="0 0 480 190" role="img" aria-label="La guía de ARN recorre el ADN del virus comparando letras"><text x="20" y="30" font-family="IBM Plex Mono,monospace" font-size="12" fill="#5fe3c0">GUÍA</text><text x="20" y="56" font-family="IBM Plex Mono,monospace" font-size="17" letter-spacing="7" fill="#5fe3c0">G A T C A C</text><g stroke="#5fe3c0" stroke-width="1.5" opacity=".6"><path d="M28 66 v18 M48 66 v18 M68 66 v18 M88 66 v18 M108 66 v18 M128 66 v18"/></g><text x="20" y="108" font-family="IBM Plex Mono,monospace" font-size="17" letter-spacing="7" fill="#e8f3f0">G A T C A C</text><text x="168" y="108" font-family="IBM Plex Mono,monospace" font-size="17" letter-spacing="7" fill="#8ba6a1">T T G A C C G A T</text><text x="20" y="136" font-family="IBM Plex Mono,monospace" font-size="12" fill="#8ba6a1">ADN DEL VIRUS</text><ellipse cx="74" cy="88" rx="78" ry="34" fill="none" stroke="#ffc247" stroke-width="2" stroke-dasharray="6 5"/></svg>', "La guía compara letra por letra"],
+  pam: ['<svg viewBox="0 0 480 212" role="img" aria-label="Arriba la copia del virus con la señal PAM al lado y un corte; abajo la copia archivada en la bacteria, entre repeticiones y sin PAM, sin corte"><text x="16" y="20" font-family="IBM Plex Mono,monospace" font-size="11" fill="#ff5d7a">EN EL ADN DEL VIRUS</text><text x="16" y="52" font-family="IBM Plex Mono,monospace" font-size="16" letter-spacing="4" fill="#e8f3f0">GATCAC</text><text x="124" y="52" font-family="IBM Plex Mono,monospace" font-size="16" letter-spacing="4" fill="#ffc247">TTAGAAA</text><text x="256" y="52" font-family="IBM Plex Mono,monospace" font-size="11" fill="#ffc247">← PAM: permiso para cortar</text><path d="M114 28 v38" stroke="#ff5d7a" stroke-width="2.5" stroke-dasharray="6 4"/><g transform="translate(104,66)" fill="none" stroke="#ff5d7a" stroke-width="2"><circle cx="5" cy="17" r="5"/><circle cx="19" cy="17" r="5"/><path d="M9 13 L21 1 M15 13 L3 1"/></g><text x="132" y="80" font-family="IBM Plex Mono,monospace" font-size="12" fill="#ff5d7a">Cas9 CORTA</text><path d="M16 104 H464" stroke="#1c312e" stroke-width="1.5"/><text x="16" y="128" font-family="IBM Plex Mono,monospace" font-size="11" fill="#5fe3c0">EN EL ARCHIVO DE LA BACTERIA</text><g fill="none" stroke="#8ba6a1" stroke-width="2.5"><polygon points="28,142 44,162 28,182 12,162"/><polygon points="156,142 172,162 156,182 140,162"/></g><rect x="48" y="146" width="88" height="32" rx="5" fill="#113029" stroke="#5fe3c0" stroke-width="2.5"/><text x="92" y="168" font-family="IBM Plex Mono,monospace" font-size="14" letter-spacing="2" fill="#5fe3c0" text-anchor="middle">GATCAC</text><text x="28" y="198" font-family="IBM Plex Mono,monospace" font-size="9" fill="#8ba6a1" text-anchor="middle">repetición</text><text x="156" y="198" font-family="IBM Plex Mono,monospace" font-size="9" fill="#8ba6a1" text-anchor="middle">repetición</text><text x="190" y="160" font-family="IBM Plex Mono,monospace" font-size="11" fill="#8ba6a1">sin PAM a ningún lado</text><text x="190" y="178" font-family="IBM Plex Mono,monospace" font-size="12" fill="#5fe3c0">Cas9 NO CORTA</text></svg>', "La misma secuencia, un solo corte"],
+  corte: ['<svg viewBox="0 0 480 190" role="img" aria-label="Cas9 corta las dos hebras del ADN del virus junto a la señal PAM"><text x="20" y="34" font-family="IBM Plex Mono,monospace" font-size="12" fill="#8ba6a1">ADN DEL VIRUS</text><text x="20" y="74" font-family="IBM Plex Mono,monospace" font-size="16" letter-spacing="5" fill="#e8f3f0">GATCAC</text><text x="128" y="74" font-family="IBM Plex Mono,monospace" font-size="16" letter-spacing="5" fill="#ffc247">TTAGAAA</text><text x="268" y="74" font-family="IBM Plex Mono,monospace" font-size="12" fill="#ffc247">← señal PAM</text><text x="20" y="104" font-family="IBM Plex Mono,monospace" font-size="16" letter-spacing="5" fill="#8ba6a1">CTAGTG</text><text x="128" y="104" font-family="IBM Plex Mono,monospace" font-size="16" letter-spacing="5" fill="#8ba6a1">AATCTTT</text><path d="M118 52 v70" stroke="#ff5d7a" stroke-width="3" stroke-dasharray="7 5"/><g transform="translate(104,126)" fill="none" stroke="#ff5d7a" stroke-width="2.5"><circle cx="6" cy="22" r="6"/><circle cx="22" cy="22" r="6"/><path d="M10 17 L24 2 M18 17 L4 2"/></g><text x="150" y="152" font-family="IBM Plex Mono,monospace" font-size="12" fill="#ff5d7a">Cas9 corta las dos hebras</text></svg>', "Corte junto a la señal"]
+};
+
+const PASOS = [
+  { escena:"infeccion", titulo:"Paso 1 · El ataque", pregunta:"¿Qué le mete el virus a la bacteria?",
+    enunciado:"El fago se posa sobre la bacteria, se sujeta con sus patas y usa la cola como jeringa.",
+    opciones:[
+      { txt:"Su ADN, las instrucciones para fabricar virus nuevos", bien:true, titulo:"Correcto",
+        texto:"El virus no entra entero: solo mete su ADN. Ese ADN es un manual de instrucciones, y la bacteria, sin darse cuenta, empieza a seguirlo." },
+      { txt:"Un veneno que la mata de inmediato", bien:false, titulo:"No",
+        texto:"No la envenena. Lo que inyecta es información: su ADN. El daño viene después, cuando la bacteria obedece esas instrucciones." },
+      { txt:"Se mete entero dentro de la bacteria", bien:false, titulo:"No",
+        texto:"La cabeza y la cola se quedan afuera, pegadas a la pared de la bacteria, como una jeringa clavada. Adentro entra solo el ADN." }
+    ] },
+  { escena:"infeccion", titulo:"Paso 2 · El peligro", pregunta:"Si la bacteria no hace nada, ¿qué pasa?",
+    enunciado:"El ADN del virus ya está adentro, y la bacteria tiene toda la maquinaria para fabricar lo que ese manual indique.",
+    opciones:[
+      { txt:"Fabrica cientos de virus nuevos y revienta", bien:true, titulo:"Correcto",
+        texto:"La bacteria termina fabricando copias del virus hasta que se rompe y los libera. Eso se llama <b>lisis</b>, y los virus liberados atacan a las bacterias vecinas." },
+      { txt:"Expulsa el ADN del virus por donde entró", bien:false, titulo:"No",
+        texto:"No tiene cómo devolverlo. Una vez adentro, o lo destruye, o termina obedeciendo sus instrucciones." },
+      { txt:"Se vuelve inmune de inmediato, sin hacer nada", bien:false, titulo:"No",
+        texto:"La inmunidad no es gratis ni automática. Hay que construirla, y eso es lo que verás en los pasos siguientes." }
+    ] },
+  { escena:"archivo", titulo:"Paso 3 · El archivo", pregunta:"¿Para qué guarda la bacteria un pedazo del ADN del virus?",
+    enunciado:"En su propio cromosoma, la bacteria tiene una zona especial que funciona como archivo: un <b>rombo</b> de separación, un <b>recuerdo</b>, otro rombo, otro recuerdo. Cada recuerdo es un pedacito de ADN de un virus que la atacó antes.",
+    opciones:[
+      { txt:"Para reconocerlo si ese virus vuelve a atacar", bien:true, titulo:"Correcto",
+        texto:"El archivo es una lista de agresores conocidos. Con ese pedacito guardado, la bacteria puede identificar al mismo virus la próxima vez y destruirlo antes de que la mate. Cada pedacito guardado se llama <b>espaciador</b>." },
+      { txt:"Para usarlo como alimento más adelante", bien:false, titulo:"No",
+        texto:"No es comida: es información. Lo guarda para reconocer al agresor en el futuro, igual que una lista de personas vetadas en la puerta." },
+      { txt:"Para fabricar virus propios cuando le convenga", bien:false, titulo:"No",
+        texto:"El pedazo guardado es demasiado corto para eso: unas 30 letras de un virus que tiene decenas de miles. Alcanza para reconocerlo, no para copiarlo." }
+    ] },
+  { escena:"archivo", titulo:"Paso 4 · Qué guardar", pregunta:"¿Cuál de estos tres pedazos conviene archivar?",
+    enunciado:"La bacteria debe elegir un fragmento de 30 letras para guardar como recuerdo. Elegir mal tiene consecuencias.",
+    opciones:[
+      { txt:"Un pedazo del ADN del virus que acaba de entrar", seq:"del ADN invasor", bien:true, titulo:"Correcto",
+        texto:"Es el único que sirve. Guardando un pedazo del invasor, la bacteria podrá reconocerlo cuando vuelva." },
+      { txt:"Un pedazo de su propio ADN", seq:"del cromosoma de la bacteria", bien:false, titulo:"Error mortal",
+        texto:"Guardar un recuerdo de sí misma significa marcarse como enemiga. Más adelante, su propia defensa cortaría su propio ADN. Se llama <b>autoinmunidad</b> y suele matarla." },
+      { txt:"Un pedazo del ADN de otra bacteria vecina", seq:"de una bacteria amiga", bien:false, titulo:"Inútil",
+        texto:"No la ataca ninguna bacteria vecina: la ataca un virus. El recuerdo tiene que ser del agresor real." }
+    ] },
+  { escena:"guia", titulo:"Paso 5 · La guía", pregunta:"¿Qué hace la guía?",
+    enunciado:"Con el recuerdo archivado, la bacteria fabrica una copia de trabajo: una <b>guía</b>, hecha de ARN. Recuerda lo que hiciste en el nivel 1, cuando buscabas una secuencia entre varios tramos.",
+    opciones:[
+      { txt:"Recorre el ADN comparando, hasta hallar el tramo idéntico a ella", bien:true, titulo:"Correcto",
+        texto:"Exactamente lo que tú hiciste a mano en el nivel 1. La guía lleva escritas las mismas 30 letras del recuerdo y va comparando hasta encontrar ese tramo en el ADN del virus." },
+      { txt:"Destruye ella misma el ADN del virus", bien:false, titulo:"No",
+        texto:"La guía no corta nada: solo busca y señala. Para cortar hace falta una proteína, que verás en el paso siguiente." },
+      { txt:"Avisa a las bacterias vecinas del ataque", bien:false, titulo:"No",
+        texto:"No es un mensaje para otras: es una herramienta de búsqueda dentro de la propia célula." }
+    ] },
+  { escena:"corte", titulo:"Paso 6 · La tijera", pregunta:"La guía encontró el tramo. ¿Qué hace Cas9?",
+    enunciado:"La guía viaja pegada a una proteína llamada <b>Cas9</b>. La guía pone el dedo en el sitio; Cas9 hace el trabajo sucio.",
+    opciones:[
+      { txt:"Corta las dos hebras del ADN del virus", bien:true, titulo:"Correcto",
+        texto:"Cas9 es una tijera molecular: parte el ADN del virus en dos. Un manual de instrucciones partido ya no se puede leer, y el ataque fracasa." },
+      { txt:"Se traga el ADN del virus entero", bien:false, titulo:"No",
+        texto:"No lo engulle: lo corta. Con un solo corte limpio, el ADN del virus deja de funcionar." },
+      { txt:"Pega el ADN del virus al de la bacteria", bien:false, titulo:"No",
+        texto:"Eso sería ayudar al invasor. Cas9 hace lo contrario: lo corta para inutilizarlo." }
+    ] },
+  { escena:"pam", titulo:"Paso 7 · Dos copias idénticas", pregunta:"Las dos dicen GATCAC. ¿Por qué Cas9 corta solo una?",
+    enunciado:"Mira el dibujo. Arriba, la copia que está en el ADN del virus. Abajo, la copia archivada en el cromosoma de la bacteria, guardada entre dos rombos de repetición. Las seis letras del medio son <b>exactamente las mismas</b> en los dos sitios, y la guía encaja igual de bien en ambos.",
+    opciones:[
+      { txt:"Porque junto a la copia del virus hay siete letras de más que la copia archivada no tiene",
+        seq:'virus: GATCAC <mark>TTAGAAA</mark> · archivo: GATCAC (nada)', bien:true, titulo:"Correcto",
+        texto:"Esas siete letras de más son el <b>PAM</b>. Cas9 solo corta cuando las encuentra pegadas al tramo. Junto a la copia archivada hay repeticiones, que no contienen PAM, así que ese sitio queda intacto aunque diga lo mismo." },
+      { txt:"Porque la copia guardada en la bacteria es más corta", bien:false, titulo:"No",
+        texto:"Miden lo mismo, letra por letra. La diferencia no está en el tramo, sino en lo que viene <i>inmediatamente después</i> de él." },
+      { txt:"Porque Cas9 reconoce cuál es su propia casa", bien:false, titulo:"No",
+        texto:"Una proteína no sabe dónde está parada. Necesita una señal química concreta, escrita en el ADN, para decidir si corta o sigue de largo." }
+    ] },
+  { escena:"pam", titulo:"Paso 8 · De dónde sale el PAM", pregunta:"¿Quién pone esas siete letras y quién las reconoce?",
+    enunciado:"Última pieza, y la que suele confundir: el PAM <b>no</b> se aprende ni se archiva. No aparece en la lista de recuerdos de la bacteria.",
+    opciones:[
+      { txt:"Están escritas en el ADN del virus, y Cas9 las reconoce de fábrica", bien:true, titulo:"Correcto",
+        texto:"La proteína Cas9 tiene una zona de su estructura que encaja físicamente con esas siete letras, como una llave con su cerradura. Viene así desde que nace la bacteria y no cambia nunca. El sistema tiene entonces una parte <b>fija</b> (el PAM que Cas9 sabe reconocer) y una parte <b>variable</b> (los recuerdos que se van archivando con cada infección)." },
+      { txt:"La bacteria escribe el PAM sobre el ADN del virus, para marcarlo", bien:false, titulo:"No",
+        texto:"No puede escribir en ADN ajeno. Esas letras ya estaban en el genoma del virus por pura casualidad. Lo que sí hace la bacteria es elegir, al archivar, un pedazo que tenga esas letras al lado: por eso el recuerdo le va a servir." },
+      { txt:"El PAM se guarda en el archivo junto con cada recuerdo", bien:false, titulo:"Justo lo contrario",
+        texto:"Si se guardara, la copia archivada tendría PAM y Cas9 cortaría el propio cromosoma de la bacteria. Por eso se archivan solo las letras del tramo, nunca el PAM. Esa omisión deliberada es lo que la mantiene viva." }
+    ] }
+];
+
+function barajar(n){
+  const a = Array.from({length:n}, (_,i) => i);
+  for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); const t = a[i]; a[i] = a[j]; a[j] = t; }
+  return a;
+}
+let orden = [];
+const el = id => document.getElementById(id);
+let estado = { i:0, resultados:[] };
+
+function pintarPasos(){
+  el("pasos").innerHTML = PASOS.map((_,n) => {
+    const r = estado.resultados[n];
+    const c = r === undefined ? (n === estado.i ? "ahora" : "") : (r ? "hecho" : "fallo");
+    return '<span class="paso ' + c + '"></span>';
+  }).join("");
+  el("contador").textContent = estado.i < PASOS.length ? "Paso " + (estado.i+1) + " / " + PASOS.length : "Terminado";
+}
+
+function pintarEscena(clave){
+  const e = ESC[clave];
+  el("dibujo").innerHTML = e[0];
+  el("pie-escena").textContent = e[1];
+}
+
+function pintar(){
+  const p = PASOS[estado.i];
+  pintarEscena(p.escena);
+  el("titulo").textContent = p.titulo;
+  el("pregunta").textContent = p.pregunta;
+  el("enunciado").innerHTML = p.enunciado;
+  el("veredicto").classList.add("oculto");
+  el("avanzar").classList.add("oculto");
+  el("opciones").innerHTML = "";
+  orden = barajar(p.opciones.length);
+  orden.forEach(idx => {
+    const o = p.opciones[idx];
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "op";
+    b.innerHTML = o.txt + (o.seq ? '<span class="seq">' + o.seq + "</span>" : "");
+    b.addEventListener("click", () => responder(idx));
+    el("opciones").appendChild(b);
+  });
+  pintarPasos();
+}
+
+function responder(n){
+  const p = PASOS[estado.i], o = p.opciones[n];
+  if (estado.resultados[estado.i] === undefined) estado.resultados[estado.i] = !!o.bien;
+  const bs = el("opciones").querySelectorAll(".op");
+  const v = el("veredicto");
+  v.className = "veredicto " + (o.bien ? "ok" : "no");
+  v.innerHTML = "<h3>" + o.titulo + "</h3><p>" + o.texto + "</p>";
+  v.classList.remove("oculto");
+  const pos = orden.indexOf(n);
+  bs[pos].classList.add(o.bien ? "bien" : "mal");
+  if (o.bien) {
+    bs.forEach(b => { b.disabled = true; });
+    el("avanzar").textContent = estado.i === PASOS.length - 1 ? "Ver cierre" : "Siguiente paso";
+    el("avanzar").classList.remove("oculto");
+  } else { bs[pos].disabled = true; }
+  pintarPasos(); guardar();
+}
+
+function cierre(){
+  const limpios = estado.resultados.filter(Boolean).length;
+  pintarEscena("corte");
+  el("titulo").textContent = "Nivel 2 terminado";
+  el("pregunta").textContent = "Ya tienes el sistema completo";
+  el("enunciado").innerHTML = "Resolviste " + limpios + " de " + PASOS.length + " pasos a la primera. El circuito entero es este: el virus inyecta su ADN, la bacteria archiva un pedazo como recuerdo, fabrica una guía con ese recuerdo, Cas9 busca el tramo idéntico y corta, y la señal PAM impide que se corte a sí misma.";
+  el("opciones").innerHTML = "";
+  const v = el("veredicto");
+  v.className = "veredicto ok";
+  v.innerHTML = "<h3>Lo que viene</h3><p>En el nivel 3, el Duelo CRISPR, tú tomas las decisiones de la bacteria con un caso real: <i>Streptococcus thermophilus</i>, la bacteria del yogur, contra el fago 2972. Y en una ronda cambias de bando para jugar con el virus.</p><a class=\"enlace-final\" href=\"nivel-3.html\">Jugar el nivel 3 →</a>";
+  v.classList.remove("oculto");
+  const b = el("avanzar"); b.textContent = "Empezar de nuevo"; b.classList.remove("oculto");
+  pintarPasos();
+}
+
+el("avanzar").addEventListener("click", () => {
+  if (estado.i >= PASOS.length) { estado = {i:0,resultados:[]}; pintar(); guardar(); return; }
+  estado.i++;
+  if (estado.i >= PASOS.length) cierre(); else pintar();
+  guardar();
+  el("tablero").scrollIntoView({ block:"start", behavior:"smooth" });
+});
+
+// Avance guardado en el navegador del estudiante (localStorage).
+const CLAVE = "crispr-nivel-2";
+function guardar(){ try { localStorage.setItem(CLAVE, JSON.stringify(estado)); } catch(e){} }
+function iniciar(d){
+  if (d && Array.isArray(d.resultados) && typeof d.i === "number") estado = d;
+  if (estado.i >= PASOS.length) cierre(); else pintar();
+}
+let previo = null;
+try { previo = JSON.parse(localStorage.getItem(CLAVE)); } catch(e){}
+iniciar(previo);
+</script>
+</main>
+</body>
+</html>

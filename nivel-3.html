@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Duelo CRISPR · CRISPR en tres niveles</title>
+<meta name="description" content="Nivel 3 de CRISPR en tres niveles: juego de decisiones con Streptococcus thermophilus contra el fago 2972.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&family=IBM+Plex+Mono:wght@400;600&family=Source+Sans+3:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+:root{
+  --fondo:#06100e; --panel:#0d1c1a; --borde:#1c312e;
+  --bacteria:#5fe3c0; --fago:#ff5d7a; --pam:#ffc247;
+  --texto:#e8f3f0; --tenue:#8ba6a1;
+  --display:"Bricolage Grotesque",Georgia,serif;
+  --cuerpo:"Source Sans 3",system-ui,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,monospace;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:var(--fondo);color:var(--texto);font-family:var(--cuerpo);font-size:17px;line-height:1.55;
+  background-image:radial-gradient(ellipse 80% 50% at 50% -10%,rgba(95,227,192,.10),transparent 70%)}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0}
+main{max-width:720px;margin:0 auto;padding:24px 16px 64px}
+a{color:var(--bacteria)}
+.volver{display:inline-block;margin-bottom:18px;font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--tenue);text-decoration:none}
+.volver:hover{color:var(--fago)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<a class="volver" href="index.html">← Los tres niveles</a>
+
+<style>
+.cabecera{margin-bottom:22px}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--tenue);margin:0 0 8px}
+h1{font-size:clamp(34px,8vw,54px);font-weight:800;line-height:.98;letter-spacing:-.02em}
+h1 em{font-style:normal;color:var(--fago)}
+.bajada{color:var(--tenue);margin:12px 0 0;max-width:58ch}
+</style>
+<header class="cabecera">
+  <p class="eyebrow">Nivel 3 de 3 · Inmunidad bacteriana · caso real</p>
+  <h1>Duelo CRISPR:<br>la bacteria del yogur contra el <em>fago 2972</em></h1>
+  <p class="bajada">Diriges a <i>Streptococcus thermophilus</i> DGCC7710, la bacteria con la que se hace el yogur. El fago 2972 (un virus que solo infecta bacterias) acaba de inyectarle su genoma: 34 704 pares de bases, las letras químicas con las que está escrito el ADN. Cinco decisiones separan a la bacteria que sobrevive de la que termina reventada.</p>
+</header>
+
+<style>
+.arena{position:relative;background:var(--panel);border:1px solid var(--borde);border-radius:14px;padding:18px 16px;overflow:hidden}
+.arena svg{display:block;width:100%;height:auto;max-width:520px;margin:0 auto}
+.rotulo{display:flex;justify-content:space-between;gap:12px;font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;margin-top:10px}
+.rotulo b{display:block;font-family:var(--cuerpo);font-size:14px;letter-spacing:0;text-transform:none;font-weight:600}
+.r-bac{color:var(--bacteria)}.r-fag{color:var(--fago);text-align:right}
+.glosa{display:block;font-family:var(--cuerpo);font-size:12px;letter-spacing:0;text-transform:none;color:var(--tenue);margin-top:2px}
+@keyframes pulso{0%,100%{opacity:.35}50%{opacity:.9}}
+@keyframes bajaADN{0%{stroke-dashoffset:60}100%{stroke-dashoffset:0}}
+.adn-inyectado{animation:bajaADN 2.6s linear infinite}
+.halo{animation:pulso 3.2s ease-in-out infinite}
+</style>
+<section class="arena" aria-label="Escena: el fago 2972 inyecta su ADN en la bacteria">
+  <svg viewBox="0 0 520 210" role="img" aria-label="Cadena de cocos de Streptococcus a la izquierda y bacteriófago de cabeza icosaédrica con cola a la derecha, inyectando ADN">
+    <ellipse class="halo" cx="150" cy="118" rx="120" ry="70" fill="#5fe3c0" opacity=".10"/>
+    <g fill="none" stroke="#5fe3c0" stroke-width="2.5">
+      <circle cx="78" cy="138" r="30" fill="#0f2b26"/>
+      <circle cx="140" cy="122" r="33" fill="#113029"/>
+      <circle cx="206" cy="134" r="29" fill="#0f2b26"/>
+    </g>
+    <g stroke="#5fe3c0" stroke-width="1.6" opacity=".75" fill="none">
+      <path d="M124 128 h34 M124 134 h34 M124 140 h34"/>
+      <rect x="118" y="122" width="8" height="24" fill="#5fe3c0" opacity=".9" stroke="none"/>
+      <rect x="156" y="122" width="8" height="24" fill="#5fe3c0" opacity=".9" stroke="none"/>
+    </g>
+    <text x="140" y="166" font-family="IBM Plex Mono,monospace" font-size="9" fill="#5fe3c0" text-anchor="middle" opacity=".8">locus CRISPR1</text>
+    <g transform="translate(372,18)">
+      <polygon points="40,0 74,20 74,58 40,78 6,58 6,20" fill="#2a0f17" stroke="#ff5d7a" stroke-width="2.5"/>
+      <polygon points="40,10 64,24 64,54 40,68 16,54 16,24" fill="none" stroke="#ff5d7a" stroke-width="1" opacity=".5"/>
+      <rect x="34" y="78" width="12" height="42" fill="none" stroke="#ff5d7a" stroke-width="2.5"/>
+      <path d="M28 120 l-16 16 M52 120 l16 16 M34 122 l-6 22 M46 122 l6 22" stroke="#ff5d7a" stroke-width="2" fill="none"/>
+      <path class="adn-inyectado" d="M40 120 q10 22 -24 40 q-34 18 -84 20" stroke="#ff5d7a" stroke-width="2" fill="none" stroke-dasharray="6 6"/>
+    </g>
+  </svg>
+  <div class="rotulo">
+    <span class="r-bac">Defiende<b><i>S. thermophilus</i> DGCC7710</b><span class="glosa">bacteria del yogur</span></span>
+    <span class="r-fag">Ataca<b>Fago 2972</b><span class="glosa">virus que infecta bacterias</span></span>
+  </div>
+</section>
+
+<style>
+.marcador{display:flex;align-items:center;gap:10px;margin:22px 0 14px;font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--tenue)}
+.pasos{display:flex;gap:6px;flex:1}
+.paso{height:6px;flex:1;background:var(--borde);border-radius:3px}
+.paso.hecho{background:var(--bacteria)}
+.paso.fallo{background:var(--fago)}
+.paso.ahora{background:var(--pam)}
+</style>
+<div class="marcador">
+  <span id="ronda">Ronda 1 / 5</span>
+  <span class="pasos" id="pasos" aria-hidden="true"></span>
+</div>
+
+<style>
+.tablero{background:var(--panel);border:1px solid var(--borde);border-radius:14px;padding:20px 18px}
+.fase{font-family:var(--mono);font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--pam);margin:0 0 6px}
+h2{font-size:26px;font-weight:800;letter-spacing:-.01em}
+.situacion{color:var(--tenue);margin:10px 0 18px}
+.opciones{display:flex;flex-direction:column;gap:10px}
+.op{display:block;width:100%;text-align:left;background:#0a1715;color:var(--texto);border:1px solid var(--borde);
+  border-radius:10px;padding:13px 14px;font:inherit;cursor:pointer;transition:border-color .15s,background .15s}
+.op:hover:not(:disabled){border-color:var(--bacteria);background:#0e211d}
+.op:focus-visible{outline:2px solid var(--pam);outline-offset:2px}
+.op:disabled{cursor:default;opacity:.5}
+.op.elegida{opacity:1}
+.op.bien{border-color:var(--bacteria);background:#0f2a24}
+.op.mal{border-color:var(--fago);background:#2a1119}
+.op .seq{display:block;font-family:var(--mono);font-size:13px;margin-top:7px;color:var(--tenue);overflow-x:auto;white-space:nowrap;padding-bottom:2px}
+.seq mark{background:none;color:var(--pam);font-weight:600}
+.seq .esp{color:var(--bacteria)}
+.veredicto{margin-top:16px;border-left:3px solid var(--borde);padding:2px 0 2px 14px}
+.veredicto h3{font-size:17px;font-weight:800;margin-bottom:4px}
+.veredicto.bien h3{color:var(--bacteria)}
+.veredicto.mal h3{color:var(--fago)}
+.veredicto p{margin:0;color:var(--tenue)}
+.veredicto p + p{margin-top:8px}
+.avanzar{margin-top:16px;background:var(--bacteria);color:#06100e;border:0;border-radius:10px;padding:12px 20px;
+  font:600 16px var(--cuerpo);cursor:pointer}
+.avanzar:focus-visible{outline:2px solid var(--pam);outline-offset:2px}
+.oculto{display:none}
+</style>
+<section class="tablero" id="tablero" aria-live="polite">
+  <p class="fase" id="fase">Fase 1 · Adaptación (guardar el recuerdo)</p>
+  <h2 id="pregunta">¿Qué fragmento del virus archiva la bacteria?</h2>
+  <p class="situacion" id="situacion"></p>
+  <div class="opciones" id="opciones"></div>
+  <div class="veredicto oculto" id="veredicto"></div>
+  <button class="avanzar oculto" id="avanzar">Siguiente fase</button>
+</section>
+
+<style>
+.ficha{margin-top:34px;border-top:1px solid var(--borde);padding-top:22px}
+.ficha h2{font-size:21px;margin-bottom:12px}
+.ficha ol{margin:0;padding-left:20px;color:var(--tenue)}
+.ficha li{margin-bottom:9px}
+.ficha li b{color:var(--texto);font-weight:600}
+.fuente{font-size:14px;color:var(--tenue);margin-top:18px}
+.fuente i{font-style:italic}
+</style>
+<section class="ficha">
+  <h2>Para discutir en clase</h2>
+  <ol>
+    <li><b>¿Por qué la bacteria no se corta a sí misma?</b> El recuerdo que guarda en su cromosoma es idéntico al fragmento del virus. La respuesta está en la fase 3 y se llama PAM.</li>
+    <li><b>¿Esto sirve como vacuna?</b> Una bacteria que sobrevivió queda inmune a ese virus, y esa inmunidad pasa a sus descendientes. Por eso la industria láctea financió la investigación: para proteger sus cultivos de yogur.</li>
+    <li><b>¿Dónde entra la edición genética?</b> Todavía en ningún lado. Lo que vieron es el sistema natural. Recién cuando se reemplaza el recuerdo guardado por una secuencia elegida en laboratorio, Cas9 se convierte en una herramienta para cortar donde uno quiera.</li>
+    <li><b>¿Quién gana a largo plazo?</b> Cada escape del virus provoca un recuerdo nuevo. Un archivo CRISPR es la lista ordenada de todas las infecciones que esa bacteria sobrevivió.</li>
+  </ol>
+
+  <style>
+  .glosario{margin-top:30px;border:1px solid var(--borde);border-radius:14px;background:var(--panel);overflow:hidden}
+  .glosario summary{list-style:none;cursor:pointer;padding:16px 18px;font-family:var(--display);font-size:20px;font-weight:800;
+    display:flex;align-items:center;justify-content:space-between;gap:12px}
+  .glosario summary::-webkit-details-marker{display:none}
+  .glosario summary::after{content:"Abrir";font:600 12px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--pam)}
+  .glosario[open] summary::after{content:"Cerrar"}
+  .glosario summary:focus-visible{outline:2px solid var(--pam);outline-offset:-2px}
+  .glosario dl{margin:0;padding:0 18px 20px;display:grid;gap:14px}
+  @media (min-width:620px){.glosario dl{grid-template-columns:1fr 1fr;gap:16px 24px}}
+  .term{border-top:1px solid var(--borde);padding-top:12px}
+  .term dt{font-family:var(--mono);font-size:13px;font-weight:600;color:var(--bacteria);letter-spacing:.02em}
+  .term dd{margin:4px 0 0;font-size:15px;color:var(--tenue);line-height:1.45}
+  .glosario .nota{margin:0 18px 18px;font-size:14px;color:var(--tenue)}
+  </style>
+  <details class="glosario">
+    <summary>Glosario de los 20 términos</summary>
+    <p class="nota">Para proyectar mientras discuten. Los términos siguen el orden en que aparecen en el juego.</p>
+    <dl>
+        <div class="term"><dt>Bacteriófago (fago)</dt><dd>Virus que solo infecta bacterias. No ataca a personas. El de este juego se llama 2972.</dd></div>
+        <div class="term"><dt>ADN</dt><dd>La molécula donde está escrita la información de un ser vivo, con cuatro letras: A, T, G, C.</dd></div>
+        <div class="term"><dt>Par de bases (pb)</dt><dd>Cada peldaño de la doble hélice del ADN. Sirve para medir: el fago 2972 tiene 34 704.</dd></div>
+        <div class="term"><dt>Genoma</dt><dd>Todo el ADN de un organismo, junto.</dd></div>
+        <div class="term"><dt>Cromosoma</dt><dd>La molécula de ADN donde la bacteria guarda sus propios genes.</dd></div>
+        <div class="term"><dt>Locus CRISPR</dt><dd>La zona del cromosoma que funciona como archivo de infecciones: repetición, recuerdo, repetición, recuerdo.</dd></div>
+        <div class="term"><dt>Espaciador</dt><dd>El fragmento de ADN del virus que la bacteria archivó. Es el recuerdo.</dd></div>
+        <div class="term"><dt>Protoespaciador</dt><dd>Ese mismo fragmento, pero en el genoma del virus. Es el blanco a cortar.</dd></div>
+        <div class="term"><dt>PAM</dt><dd>Señal de siete letras pegada al blanco, en el virus. Sin ella Cas9 no corta. Aquí es NNAGAAW: N = cualquier letra, W = A o T.</dd></div>
+        <div class="term"><dt>Cas1 y Cas2</dt><dd>Las proteínas que recortan el fragmento del virus y lo archivan.</dd></div>
+        <div class="term"><dt>Cas9</dt><dd>La proteína tijera: abre el ADN y lo corta en el sitio que le indica la guía.</dd></div>
+        <div class="term"><dt>ARN</dt><dd>Copia de trabajo del ADN, de una sola hebra y desechable. Aquí se usa como guía.</dd></div>
+        <div class="term"><dt>crRNA</dt><dd>El ARN guía que lleva el recuerdo y conduce a Cas9 hasta el blanco.</dd></div>
+        <div class="term"><dt>tracrRNA</dt><dd>ARN auxiliar que se pega a las repeticiones y permite recortar la guía.</dd></div>
+        <div class="term"><dt>sgRNA</dt><dd>Guía artificial que fusiona crRNA y tracrRNA en una sola molécula. Es la que se diseña hoy para editar genes.</dd></div>
+        <div class="term"><dt>Región semilla</dt><dd>Las 8 a 12 letras del blanco pegadas al PAM. Ahí empieza la comparación, y un error ahí la detiene.</dd></div>
+        <div class="term"><dt>Mutación puntual</dt><dd>El cambio de una sola letra del ADN.</dd></div>
+        <div class="term"><dt>Adaptación cebada</dt><dd>Archivar un segundo recuerdo del mismo virus después de reconocerlo a medias.</dd></div>
+        <div class="term"><dt>Anti-CRISPR (Acr)</dt><dd>Proteínas fabricadas por el virus que bloquean a Cas9.</dd></div>
+        <div class="term"><dt>Lisis</dt><dd>La rotura de la bacteria cuando los virus nuevos salen de ella.</dd></div>
+    </dl>
+  </details>
+
+  <p class="fuente">El caso es real: Barrangou y colaboradores, <i>Science</i>, 2007. Las secuencias de este juego están simplificadas para que el PAM se vea de un golpe.</p>
+  <p class="fuente"><a href="index.html">← Volver a los tres niveles</a></p>
+</section>
+
+</main>
+
+<script>
+const FASES = [
+  {
+    fase: "Fase 1 · Adaptación (guardar el recuerdo)",
+    pregunta: "¿Qué fragmento del virus archiva la bacteria?",
+    situacion: "El genoma del fago (todo su material genético) quedó suelto dentro de la bacteria. Las proteínas Cas1 y Cas2 deben recortar 30 letras y archivarlas en el <b>locus CRISPR1</b>, la zona del cromosoma donde la bacteria guarda recuerdos de infecciones pasadas. Regla del sistema: la proteína <b>Cas9</b> (la tijera molecular que corta ADN) solo corta si justo después del blanco encuentra una señal de siete letras llamada <b>PAM</b>, que en esta bacteria es NNAGAAW (N = cualquier letra; W = A o T).",
+    opciones: [
+      { txt: "Un fragmento del gen de la cápside del fago (la cubierta de proteína que envuelve al virus), seguido de TTAGAAA",
+        seq: '<span class="esp">CTGTACTGACGATCAACTCAGCTAGGTCAT</span> <mark>TTAGAAA</mark>',
+        bien: true,
+        titulo: "Recuerdo archivado y utilizable",
+        texto: "TTAGAAA cumple la regla NNAGAAW, así que es un PAM válido. El fragmento queda archivado como <b>espaciador</b> (el recuerdo que la bacteria guarda del virus) y, cuando el fago vuelva, Cas9 tendrá dónde cortar.",
+        extra: "Dos nombres para lo mismo, según dónde esté: en el virus se llama <b>protoespaciador</b>; la copia archivada en la bacteria se llama <b>espaciador</b>." },
+      { txt: "Un fragmento del gen de la polimerasa del fago (la enzima que le copia el ADN), seguido de TTGCCTC",
+        seq: '<span class="esp">GACCTTAGCATCGGATCAACGTTACGGATC</span> <mark>TTGCCTC</mark>',
+        bien: false,
+        titulo: "Un recuerdo que no sirve",
+        texto: "El recuerdo se archiva, pero en el virus no hay PAM junto a ese fragmento. Cas9 llega al blanco, no encuentra la señal y suelta el ADN sin cortar. La bacteria muere reventada (lisada) con una memoria perfecta de su agresor.",
+        extra: "El PAM no está en la bacteria: está en el virus, pegado al fragmento. Por eso decide qué blancos se pueden atacar y cuáles no." },
+      { txt: "Un fragmento del propio cromosoma de la bacteria (su ADN, no el del virus), seguido de CAAGAAT",
+        seq: '<span class="esp">ATGGCAACTTTAGGCATCGAAGTTACCGCA</span> <mark>CAAGAAT</mark>',
+        bien: false,
+        titulo: "Autoinmunidad",
+        texto: "El PAM es válido, y ese es justamente el problema: Cas9 cortará el ADN de la propia bacteria. Es autoinmunidad (atacarse a sí misma) y suele ser mortal.",
+        extra: "Ocurre en la naturaleza, y es una de las presiones que mantienen afinado el archivado de recuerdos." }
+    ]
+  },
+  {
+    fase: "Fase 2 · Expresión (fabricar la guía)",
+    pregunta: "¿Qué hace falta para fabricar la guía?",
+    situacion: "La bacteria <b>transcribe</b> el archivo: copia esa zona del ADN a <b>ARN</b> (una copia de trabajo, de una sola hebra y desechable). Sale una molécula larga con todo seguido: repetición, espaciador, repetición, espaciador. Así no sirve de guía; hay que recortarla en pedazos de uno en uno.",
+    opciones: [
+      { txt: "tracrRNA (un ARN auxiliar), más RNasa III (una enzima que corta ARN) y Cas9",
+        bien: true,
+        titulo: "Guía lista",
+        texto: "El tracrRNA se pega a cada repetición y forma tramos de doble hebra. La RNasa III corta justo ahí, y queda cada <b>crRNA</b> (el ARN guía que le indica a Cas9 dónde cortar) unido a su tracrRNA y a Cas9. Ese trío es el equipo de vigilancia.",
+        extra: "En el laboratorio se fusionaron tracrRNA y crRNA en una sola molécula: el ARN guía único o <b>sgRNA</b>, que es lo que hoy se diseña para editar genes." },
+      { txt: "Solo Cas9, que recorta la copia por su cuenta",
+        bien: false,
+        titulo: "La copia queda atascada",
+        texto: "Cas9 corta ADN, no procesa su propio ARN. Sin tracrRNA ni RNasa III, la copia larga nunca se separa en guías individuales y el sistema queda mudo.",
+        extra: "Otros tipos de sistema CRISPR sí recortan su propio ARN, pero este (tipo II, el de Cas9) depende del tracrRNA." },
+      { txt: "Una transcriptasa inversa (enzima que convierte ARN en ADN) que copie el ARN del fago",
+        bien: false,
+        titulo: "Sistema equivocado",
+        texto: "Eso ocurre en otros sistemas de defensa bacterianos, no en este. Aquí el recuerdo ya está guardado como ADN en el archivo; lo único que se fabrica es la guía de ARN.",
+        extra: "Conviene aclararlo en clase: el ADN es la memoria, el ARN es solo la guía de trabajo." }
+    ]
+  },
+  {
+    fase: "Fase 3 · Interferencia (cortar al invasor)",
+    pregunta: "Hay dos secuencias idénticas. ¿Dónde corta Cas9?",
+    situacion: "El fago 2972 vuelve a infectar. El equipo Cas9 + guía recorre el ADN y encuentra la misma secuencia en dos sitios: en el virus (donde se llama protoespaciador) y en el propio archivo CRISPR1 de la bacteria (donde es el espaciador). Son idénticas letra por letra.",
+    opciones: [
+      { txt: "Solo en el fago",
+        bien: true,
+        titulo: "Corte limpio",
+        texto: "En el virus, el fragmento está seguido de TTAGAAA, el PAM. En el archivo de la bacteria, el fragmento está rodeado por repeticiones, que no contienen PAM. Sin esa señal no hay corte: la bacteria es invisible para su propia tijera.",
+        extra: "Es lo más elegante del sistema: distinguir lo propio de lo ajeno no depende del blanco, sino de las siete letras vecinas." },
+      { txt: "En ambos, porque la secuencia es idéntica",
+        bien: false,
+        titulo: "Casi, pero no",
+        texto: "La secuencia es la misma, cierto. Pero Cas9 busca primero el PAM y recién entonces abre la doble hélice para comparar. Las repeticiones que rodean al espaciador no tienen PAM, así que ese sitio se descarta antes de revisarlo.",
+        extra: "Por eso, para editar un gen en el laboratorio, el primer paso es buscar un PAM cerca del sitio que se quiere cortar." },
+      { txt: "Solo en el propio archivo, por estar más a la mano",
+        bien: false,
+        titulo: "Suicidio celular",
+        texto: "No ocurre, y gracias a eso el sistema es viable. Si Cas9 cortara su propio archivo, cada bacteria con memoria inmune se destruiría a sí misma.",
+        extra: "Estar más accesible no decide nada; el PAM sí." }
+    ]
+  },
+  {
+    fase: "Fase 4 · Turno del fago (escapar)",
+    pregunta: "Ahora juegas con el fago. Tienes una sola mutación.",
+    situacion: "El fago está siendo cortado en cada infección. Cambiar una sola letra de su ADN (una <b>mutación puntual</b>) puede devolverle la entrada. El fragmento blanco tiene 30 letras, y las 8 a 12 pegadas al PAM se llaman <b>región semilla</b>: es por ahí donde la guía empieza a comparar.",
+    opciones: [
+      { txt: "Cambiar una letra del PAM: TTAGAAA pasa a TTACAAA",
+        seq: '<span class="esp">...CTCAGCTAGGTCAT</span> <mark>TTACAAA</mark>',
+        bien: true,
+        titulo: "Escape por el PAM",
+        texto: "Cas9 ya no reconoce la señal y ni siquiera intenta abrir el ADN. Con una sola letra, el virus vuelve a ser invisible. Estas variantes aparecen en horas dentro de un tanque de fermentación.",
+        extra: "La otra jugada que funciona es mutar la región semilla. La parte lejana al PAM, no." },
+      { txt: "Cambiar una letra de la región semilla, pegada al PAM",
+        seq: '<span class="esp">...CTCAGCTAGG<b>A</b>CAT</span> <mark>TTAGAAA</mark>',
+        bien: true,
+        titulo: "Escape por la semilla",
+        texto: "La comparación entre guía y blanco empieza junto al PAM y avanza hacia afuera. Una letra que no calza ahí frena el proceso desde el inicio, y el equipo se suelta antes de cortar.",
+        extra: "La otra salida era mutar el PAM. Ambas funcionan por lo mismo: Cas9 revisa de afuera hacia adentro." },
+      { txt: "Cambiar una letra en el extremo lejano al PAM",
+        seq: '<span class="esp"><b>A</b>TGTACTGACGATCAACTCAGCTAGGTCAT</span> <mark>TTAGAAA</mark>',
+        bien: false,
+        titulo: "El corte ocurre igual",
+        texto: "Esa punta tolera errores. La guía empieza a calzar desde la semilla, avanza lo suficiente y Cas9 corta igual. El virus muere.",
+        extra: "Esa misma tolerancia explica los <b>cortes fuera de blanco</b> en edición genética: una guía puede cortar sitios parecidos al buscado si la zona semilla coincide." }
+    ]
+  },
+  {
+    fase: "Fase 5 · Respuesta (archivar de nuevo)",
+    pregunta: "El fago escapó. ¿Qué hace la bacteria?",
+    situacion: "Una variante del fago 2972 con el PAM mutado está infectando otra vez. El recuerdo archivado ya no sirve contra ella.",
+    opciones: [
+      { txt: "Archivar un segundo espaciador del mismo fago, guiada por el primero",
+        bien: true,
+        titulo: "Adaptación cebada",
+        texto: "Reconocer al virus a medias acelera el archivado de recuerdos nuevos de ese mismo genoma. La bacteria termina con dos o tres espaciadores distintos del fago 2972, y escapar de todos a la vez es mucho menos probable.",
+        extra: "Por eso el archivo CRISPR funciona como un registro histórico: guarda las infecciones que esa bacteria sobrevivió." },
+      { txt: "Fabricar proteínas Acr (anti-CRISPR) que bloqueen el sistema",
+        bien: false,
+        titulo: "Arma del bando contrario",
+        texto: "Las anti-CRISPR existen, pero las fabrica el virus, no la bacteria. Son proteínas que bloquean a Cas9: unas le impiden pegarse al ADN y otras le impiden cortar.",
+        extra: "La jugada correcta de la bacteria era archivar otro recuerdo del mismo virus." },
+      { txt: "Esperar: el sistema ya cumplió su función una vez",
+        bien: false,
+        titulo: "Población perdida",
+        texto: "La inmunidad CRISPR no es un evento, es una carrera. Una población que deja de archivar recuerdos nuevos queda atrás en pocas generaciones y el virus la arrasa.",
+        extra: "La respuesta eficaz era la adaptación cebada: un segundo recuerdo del mismo virus." }
+    ]
+  }
+];
+
+function barajar(n){
+  const a = Array.from({length:n}, (_,i) => i);
+  for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); const t = a[i]; a[i] = a[j]; a[j] = t; }
+  return a;
+}
+let orden = [];
+const el = id => document.getElementById(id);
+let estado = { i: 0, resultados: [] };
+
+function pintarPasos(){
+  el("pasos").innerHTML = FASES.map((_, n) => {
+    const r = estado.resultados[n];
+    const c = r === undefined ? (n === estado.i ? "ahora" : "") : (r ? "hecho" : "fallo");
+    return '<span class="paso ' + c + '"></span>';
+  }).join("");
+  el("ronda").textContent = estado.i < FASES.length
+    ? "Ronda " + (estado.i + 1) + " / " + FASES.length
+    : "Resultado";
+}
+
+function pintarFase(){
+  const f = FASES[estado.i];
+  el("fase").textContent = f.fase;
+  el("pregunta").textContent = f.pregunta;
+  el("situacion").innerHTML = f.situacion;
+  el("situacion").classList.remove("oculto");
+  el("veredicto").classList.add("oculto");
+  el("avanzar").classList.add("oculto");
+  el("opciones").innerHTML = "";
+  orden = barajar(f.opciones.length);
+  orden.forEach(idx => {
+    const o = f.opciones[idx];
+    const b = document.createElement("button");
+    b.className = "op";
+    b.type = "button";
+    b.innerHTML = o.txt + (o.seq ? '<span class="seq">' + o.seq + "</span>" : "");
+    b.addEventListener("click", () => responder(idx));
+    el("opciones").appendChild(b);
+  });
+  pintarPasos();
+}
+
+function responder(n){
+  const f = FASES[estado.i];
+  const o = f.opciones[n];
+  estado.resultados[estado.i] = !!o.bien;
+  const botones = el("opciones").querySelectorAll(".op");
+  botones.forEach((b, k) => {
+    b.disabled = true;
+    if (k === orden.indexOf(n)) b.classList.add("elegida", o.bien ? "bien" : "mal");
+  });
+  const v = el("veredicto");
+  v.className = "veredicto " + (o.bien ? "bien" : "mal");
+  v.innerHTML = "<h3>" + o.titulo + "</h3><p>" + o.texto + "</p>" + (o.extra ? "<p>" + o.extra + "</p>" : "");
+  el("avanzar").textContent = estado.i === FASES.length - 1 ? "Ver resultado" : "Siguiente fase";
+  el("avanzar").classList.remove("oculto");
+  pintarPasos();
+  guardar();
+}
+
+function cierre(){
+  const aciertos = estado.resultados.filter(Boolean).length;
+  let titulo, texto;
+  if (aciertos === 5) {
+    titulo = "Cepa resistente al fago 2972";
+    texto = "Archivaste un recuerdo utilizable, fabricaste la guía, cortaste solo al invasor y respondiste al escape archivando otro recuerdo. Esta bacteria le pasa su inmunidad a toda su descendencia (sus hijas nacen ya protegidas).";
+  } else if (aciertos >= 3) {
+    titulo = "La cepa sobrevive, debilitada";
+    texto = "Parte de la población resistió. En un tanque de fermentación real eso basta para que el cultivo siga adelante, pero el virus conserva ventaja en las rondas siguientes.";
+  } else {
+    titulo = "Cultivo reventado";
+    texto = "El fago 2972 arrasó la población. En una planta de lácteos eso significa una tina de leche perdida, y fue exactamente ese problema el que llevó a investigar CRISPR.";
+  }
+  el("fase").textContent = "Cierre · " + aciertos + " de 5 decisiones correctas";
+  el("pregunta").textContent = titulo;
+  el("situacion").innerHTML = texto;
+  el("opciones").innerHTML = "";
+  const v = el("veredicto");
+  v.className = "veredicto bien";
+  v.innerHTML = "<h3>La idea que queda</h3><p>CRISPR es, antes que una herramienta de laboratorio, un sistema inmune con memoria que se hereda. Cas9 distingue lo propio de lo ajeno por el PAM (esas siete letras vecinas al blanco), no por el blanco mismo, y el virus responde mutando justo esas letras.</p>";
+  v.classList.remove("oculto");
+  const b = el("avanzar");
+  b.textContent = "Jugar de nuevo";
+  b.classList.remove("oculto");
+  pintarPasos();
+}
+
+el("avanzar").addEventListener("click", () => {
+  if (estado.i >= FASES.length) { estado = { i: 0, resultados: [] }; pintarFase(); guardar(); return; }
+  estado.i++;
+  if (estado.i >= FASES.length) cierre(); else pintarFase();
+  guardar();
+  el("tablero").scrollIntoView({ block: "start", behavior: "smooth" });
+});
+
+// Avance guardado en el navegador del estudiante (localStorage).
+const CLAVE = "crispr-nivel-3";
+function guardar(){ try { localStorage.setItem(CLAVE, JSON.stringify(estado)); } catch(e){} }
+function iniciar(datos){
+  if (datos && Array.isArray(datos.resultados) && typeof datos.i === "number") estado = datos;
+  if (estado.i >= FASES.length) cierre(); else pintarFase();
+}
+let previo = null;
+try { previo = JSON.parse(localStorage.getItem(CLAVE)); } catch(e){}
+iniciar(previo);
+</script>
+</body>
+</html>
