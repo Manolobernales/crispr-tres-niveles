@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Supervivencia por probabilidades · Virus contra defensas</title>
+<meta name="description" content="Módulo 4 de Virus contra defensas: simulador de inmunidad CRISPR como fenómeno estadístico, con cuatro perillas y cuatro retos.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&family=IBM+Plex+Mono:wght@400;600&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* Serie CRISPR, extensión: tablero de simulación. Controles arriba, población de 100 puntos, retos al pie. */
+:root{
+  --fondo:#06100e; --panel:#0d1c1a; --borde:#1c312e;
+  --bacteria:#5fe3c0; --fago:#ff5d7a; --pam:#ffc247;
+  --texto:#e8f3f0; --tenue:#8ba6a1;
+  --display:"Bricolage Grotesque",Georgia,serif;
+  --cuerpo:"Source Sans 3",system-ui,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,monospace;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:var(--fondo);color:var(--texto);font-family:var(--cuerpo);font-size:17px;line-height:1.55;
+  background-image:radial-gradient(ellipse 85% 45% at 50% -8%,rgba(255,93,122,.10),transparent 70%)}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0}
+main{max-width:720px;margin:0 auto;padding:24px 16px 64px}
+.volver{display:inline-block;margin-bottom:18px;font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--tenue);text-decoration:none}
+.volver:hover{color:var(--fago)}
+.siguiente-modulo{display:inline-block;margin-top:6px;font-weight:600;color:#79c2e8}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<a class="volver" href="index.html">← Los cinco módulos</a>
+
+<style>
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--tenue);margin:0 0 8px}
+h1{font-size:clamp(32px,7.8vw,52px);font-weight:800;line-height:1;letter-spacing:-.025em}
+h1 em{font-style:normal;color:var(--fago)}
+.bajada{color:var(--tenue);margin:12px 0 22px;max-width:58ch}
+</style>
+<header>
+  <p class="eyebrow">Módulo 4 · Serie CRISPR · extensión</p>
+  <h1>Supervivencia por <em>probabilidades</em></h1>
+  <p class="bajada">Ninguna bacteria está a salvo: solo tiene mejores o peores probabilidades. Mueve las cuatro perillas y mira cuántas de cien sobreviven al ataque. Hay un punto óptimo, y no está donde la intuición lo pone.</p>
+</header>
+
+<style>
+.resultado{background:var(--panel);border:1px solid var(--borde);border-radius:16px;padding:20px 18px;margin-bottom:14px}
+.cifra{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.cifra b{font-family:var(--display);font-size:clamp(44px,13vw,68px);font-weight:800;line-height:.9;
+  font-variant-numeric:tabular-nums;color:var(--bacteria)}
+.cifra span{font-family:var(--mono);font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--tenue)}
+.cifra.mal b{color:var(--fago)}
+.cifra.medio b{color:var(--pam)}
+.puntos{display:grid;grid-template-columns:repeat(20,1fr);gap:4px;margin-top:16px}
+.pt{aspect-ratio:1;border-radius:50%;background:#16322c}
+.pt.vive{background:var(--bacteria)}
+.pt.muere{background:var(--fago);opacity:.65}
+.leyenda{display:flex;gap:16px;flex-wrap:wrap;margin-top:12px;font-family:var(--mono);font-size:11px;
+  letter-spacing:.06em;text-transform:uppercase;color:var(--tenue)}
+.leyenda i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;vertical-align:middle}
+.desglose{margin-top:14px;padding-top:14px;border-top:1px solid var(--borde);display:grid;gap:8px;
+  font-size:14px;color:var(--tenue)}
+.desglose div{display:flex;justify-content:space-between;gap:12px}
+.desglose b{color:var(--texto);font-weight:600;font-variant-numeric:tabular-nums}
+</style>
+<section class="resultado">
+  <div class="cifra" id="cifra"><b id="pct">—</b><span>de cada 100 bacterias sobrevive al ataque</span></div>
+  <div class="puntos" id="puntos"></div>
+  <div class="leyenda">
+    <span><i style="background:#5fe3c0"></i>sobrevive</span>
+    <span><i style="background:#ff5d7a;opacity:.65"></i>lisada</span>
+  </div>
+  <div class="desglose">
+    <div><span>El archivo cubre a este fago</span><b id="d-cob">—</b></div>
+    <div><span>Alcanza a cortar a tiempo</span><b id="d-corte">—</b></div>
+    <div><span>Copias de Cas9 por cada guía</span><b id="d-copias">—</b></div>
+    <div><span>Sitios con PAM que debe revisar</span><b id="d-sitios">—</b></div>
+  </div>
+</section>
+
+<style>
+.controles{background:var(--panel);border:1px solid var(--borde);border-radius:16px;padding:18px;margin-bottom:14px}
+.ctrl{margin-bottom:18px}
+.ctrl:last-child{margin-bottom:0}
+.ctrl label{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-size:15px;font-weight:600;margin-bottom:4px}
+.ctrl label b{font-family:var(--mono);font-size:14px;color:var(--pam);font-variant-numeric:tabular-nums;font-weight:600}
+.ctrl p{margin:0 0 8px;font-size:13px;color:var(--tenue)}
+input[type=range]{width:100%;accent-color:var(--bacteria);height:26px}
+input[type=range]:focus-visible{outline:2px solid var(--pam);outline-offset:3px}
+.pamsel{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pamsel button{background:#0a1715;border:1px solid var(--borde);color:var(--texto);border-radius:10px;padding:10px 8px;
+  font:600 14px var(--cuerpo);cursor:pointer}
+.pamsel button small{display:block;font:400 11px var(--mono);color:var(--tenue);margin-top:3px;letter-spacing:.06em}
+.pamsel button[aria-pressed=true]{border-color:var(--pam);background:#2a2110;color:var(--pam)}
+.pamsel button:focus-visible{outline:2px solid var(--pam);outline-offset:2px}
+</style>
+<section class="controles">
+  <div class="ctrl">
+    <label for="e">Espaciadores de este fago en el archivo <b id="v-e">2</b></label>
+    <p>Cada recuerdo apunta a un tramo distinto del mismo virus.</p>
+    <input type="range" id="e" min="1" max="6" step="1" value="2">
+  </div>
+  <div class="ctrl">
+    <label for="c">Copias de Cas9 en la célula <b id="v-c">400</b></label>
+    <p>Se reparten entre todas las guías: más recuerdos, menos copias de cada uno.</p>
+    <input type="range" id="c" min="100" max="2000" step="50" value="400">
+  </div>
+  <div class="ctrl">
+    <label for="q">El fago escapa a un recuerdo <b id="v-q">40%</b></label>
+    <p>Probabilidad de que haya mutado justo ese tramo o su PAM.</p>
+    <input type="range" id="q" min="0" max="60" step="5" value="40">
+  </div>
+  <div class="ctrl">
+    <label for="t">Minutos antes de reventar la célula <b id="v-t">25</b></label>
+    <p>Lo que tarda el fago en completar su ciclo. Es el reloj de la carrera.</p>
+    <input type="range" id="t" min="15" max="45" step="1" value="25">
+  </div>
+  <div class="ctrl">
+    <label>Señal PAM del sistema</label>
+    <p>Un PAM largo deja pocos sitios donde detenerse; uno corto, miles.</p>
+    <div class="pamsel">
+      <button type="button" id="pam-corto" aria-pressed="true">NGG<small>corto · 4338 sitios</small></button>
+      <button type="button" id="pam-largo" aria-pressed="false">NNAGAAW<small>largo · 135 sitios</small></button>
+    </div>
+  </div>
+</section>
+
+<style>
+.retos{background:var(--panel);border:1px solid var(--borde);border-radius:16px;padding:18px}
+.retos h2{font-size:21px;font-weight:800;margin-bottom:4px}
+.retos > p{margin:0 0 14px;font-size:14px;color:var(--tenue)}
+.reto{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-top:1px solid var(--borde)}
+.marca{flex:none;width:24px;height:24px;border-radius:50%;border:1.5px solid var(--borde);
+  display:grid;place-items:center;font:700 13px var(--cuerpo);color:var(--tenue);margin-top:2px}
+.reto.ok .marca{border-color:var(--bacteria);background:#0f2a24;color:var(--bacteria)}
+.reto h3{font-size:16px;font-weight:600;margin-bottom:2px}
+.reto.ok h3{color:var(--bacteria)}
+.reto p{margin:0;font-size:14px;color:var(--tenue)}
+.cierre-retos{margin-top:14px;padding-top:14px;border-top:1px solid var(--borde);font-size:15px;color:var(--tenue)}
+.cierre-retos.listo{color:var(--bacteria);font-weight:600}
+.nota{margin-top:26px;border-top:1px solid var(--borde);padding-top:20px}
+.nota h2{font-size:19px;margin-bottom:10px}
+.nota p{color:var(--tenue);margin:0 0 10px;font-size:15px;max-width:62ch}
+.nota b{color:var(--texto)}
+</style>
+<section class="retos">
+  <h2>Cuatro retos</h2>
+  <p>Se marcan solos cuando la configuración los cumple.</p>
+  <div id="lista-retos"></div>
+  <p class="cierre-retos" id="cierre-retos">Te faltan 4 retos.</p>
+</section>
+
+<section class="nota">
+  <h2>Lo que el modelo quiere mostrar</h2>
+  <p>Subir el número de recuerdos tiene dos efectos opuestos. Por un lado, escapar de todos a la vez es cada vez más improbable: con tres recuerdos y 40% de escape por cada uno, el fago necesita acertar tres veces seguidas. Por el otro, las copias de Cas9 son limitadas y se reparten entre las guías, así que cada una patrulla con menos efectivos y tarda más en encontrar su blanco.</p>
+  <p>De esa tensión sale un óptimo intermedio. Más memoria no es siempre mejor defensa, y esa es la idea que vale la pena que discutan.</p>
+  <p><b>Advertencia honesta:</b> es un modelo didáctico, no cuantitativo. Las proporciones entre variables son razonables, los números absolutos no pretenden reproducir mediciones de laboratorio.</p>
+  <p><a class="siguiente-modulo" href="nivel-5.html">Cambiar de bando: el genoma del dengue →</a></p>
+  <p><a href="index.html" style="color:var(--tenue)">← Volver a los cinco módulos</a></p>
+</section>
+
+<script>
+const SITIOS = { corto: 4338, largo: 135 };
+let st = { e:2, c:400, q:40, t:25, pam:"corto" };
+
+const el = id => document.getElementById(id);
+
+function modelo(s){
+  const q = s.q / 100;
+  const cobertura = 1 - Math.pow(q, s.e);
+  const copias = s.c / s.e;
+  const sitios = SITIOS[s.pam];
+  const tasa = copias / (Math.sqrt(sitios) * 60);
+  const pMin = 1 - Math.exp(-tasa);
+  const aTiempo = 1 - Math.pow(1 - pMin, s.t);
+  return { cobertura, copias, sitios, pMin, aTiempo, viven: cobertura * aTiempo };
+}
+
+const RETOS = [
+  { n:"Mayoría inmune", d:"Logra que sobrevivan más de 80 de cada 100.",
+    ok:(s,m) => m.viven > 0.80 },
+  { n:"El óptimo escondido", d:"Con PAM corto, 600 copias de Cas9 y 30% de escape, pasa de 75. Solo un número de espaciadores lo consigue.",
+    ok:(s,m) => s.pam === "corto" && s.c === 600 && s.q === 30 && m.viven > 0.75 },
+  { n:"Muerte por dilución", d:"Hunde la supervivencia por debajo de 10, sin pasar de 20% de escape.",
+    ok:(s,m) => m.viven < 0.10 && s.q <= 20 },
+  { n:"Contra el reloj", d:"Con el ciclo en 15 minutos, mantén la supervivencia sobre 70.",
+    ok:(s,m) => s.t === 15 && m.viven > 0.70 }
+];
+
+function sim(m){
+  const q = st.q / 100;
+  const out = [];
+  for (let i = 0; i < 100; i++) {
+    let escapo = true;
+    for (let k = 0; k < st.e; k++) if (Math.random() > q) { escapo = false; break; }
+    if (escapo) { out.push(false); continue; }
+    let corto = false, p = m.pMin;
+    for (let min = 0; min < st.t; min++) if (Math.random() < p) { corto = true; break; }
+    out.push(corto);
+  }
+  return out;
+}
+
+function pintar(){
+  const m = modelo(st);
+  const pct = Math.round(m.viven * 100);
+  el("pct").textContent = pct;
+  const caja = el("cifra");
+  caja.className = "cifra" + (pct < 35 ? " mal" : pct < 70 ? " medio" : "");
+  el("d-cob").textContent = Math.round(m.cobertura * 100) + "%";
+  el("d-corte").textContent = Math.round(m.aTiempo * 100) + "%";
+  el("d-copias").textContent = Math.round(m.copias);
+  el("d-sitios").textContent = m.sitios.toLocaleString("es-PE");
+  el("puntos").innerHTML = sim(m).map(v => '<span class="pt ' + (v ? "vive" : "muere") + '"></span>').join("");
+  let logrados = 0;
+  el("lista-retos").innerHTML = RETOS.map((r, i) => {
+    const hecho = r.ok(st, m); if (hecho) logrados++;
+    return '<div class="reto' + (hecho ? " ok" : "") + '"><span class="marca">' + (hecho ? "✓" : (i+1)) +
+      '</span><span><h3>' + r.n + '</h3><p>' + r.d + '</p></span></div>';
+  }).join("");
+  const c = el("cierre-retos");
+  if (logrados === RETOS.length) { c.className = "cierre-retos listo"; c.textContent = "Los cuatro retos resueltos. Ya entendiste el intercambio."; }
+  else { c.className = "cierre-retos"; c.textContent = "Te faltan " + (RETOS.length - logrados) + (RETOS.length - logrados === 1 ? " reto." : " retos."); }
+}
+
+function enlazar(id, campo, formato){
+  const inp = el(id);
+  inp.addEventListener("input", () => {
+    st[campo] = Number(inp.value);
+    el("v-" + id).textContent = formato ? formato(inp.value) : inp.value;
+    pintar();
+  });
+}
+enlazar("e", "e"); enlazar("c", "c"); enlazar("t", "t");
+enlazar("q", "q", v => v + "%");
+
+el("pam-corto").addEventListener("click", () => elegirPam("corto"));
+el("pam-largo").addEventListener("click", () => elegirPam("largo"));
+function elegirPam(p){
+  st.pam = p;
+  el("pam-corto").setAttribute("aria-pressed", String(p === "corto"));
+  el("pam-largo").setAttribute("aria-pressed", String(p === "largo"));
+  pintar();
+}
+
+pintar();
+</script>
+</main>
+</body>
+</html>

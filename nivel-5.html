@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>El genoma del dengue · Virus contra defensas</title>
+<meta name="description" content="Módulo 5 de Virus contra defensas: el genoma del dengue serotipo 2 a escala real (NC_001474.2), cuatro reglas de lectura y ocho retos.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&family=IBM+Plex+Mono:wght@400;600&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* Mapa del genoma a escala: cinta proporcional arriba, fichas táctiles abajo, panel de detalle al pie. */
+:root{
+  --fondo:#06100e; --panel:#0d1c1a; --borde:#1c312e;
+  --utr:#8ba6a1; --estruct:#ffc247; --noestruct:#5fe3c0; --alerta:#ff5d7a;
+  --texto:#e8f3f0; --tenue:#8ba6a1;
+  --display:"Bricolage Grotesque",Georgia,serif;
+  --cuerpo:"Source Sans 3",system-ui,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,monospace;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:var(--fondo);color:var(--texto);font-family:var(--cuerpo);font-size:17px;line-height:1.55;
+  background-image:radial-gradient(ellipse 88% 42% at 50% -8%,rgba(255,194,71,.10),transparent 70%)}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0}
+main{max-width:760px;margin:0 auto;padding:24px 16px 64px}
+.volver{display:inline-block;margin-bottom:18px;font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--tenue);text-decoration:none}
+.volver:hover{color:var(--estruct)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<a class="volver" href="index.html">← Los cinco módulos</a>
+
+<style>
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--tenue);margin:0 0 8px}
+h1{font-size:clamp(32px,7.8vw,52px);font-weight:800;line-height:1;letter-spacing:-.025em}
+h1 em{font-style:normal;color:var(--estruct)}
+.bajada{color:var(--tenue);margin:12px 0 18px;max-width:60ch}
+.modos{display:flex;gap:8px;margin-bottom:18px}
+.modos button{flex:1;background:#0a1715;border:1px solid var(--borde);color:var(--texto);border-radius:10px;
+  padding:11px 6px;font:600 14px var(--cuerpo);cursor:pointer}
+.modos button[aria-pressed=true]{border-color:var(--estruct);background:#2a2110;color:var(--estruct)}
+.modos button:focus-visible{outline:2px solid var(--estruct);outline-offset:2px}
+</style>
+<header>
+  <p class="eyebrow">Módulo 5 · Dengue · serotipo 2 · secuencia NC_001474.2</p>
+  <h1>El genoma del <em>dengue</em></h1>
+  <p class="bajada">Diez mil setecientas veintitrés letras de ARN en una sola hebra. Se lee de corrido como una única proteína gigante que luego se corta en diez piezas. La cinta está dibujada a escala real. Y el orden de las piezas no es arbitrario: hay cuatro reglas que permiten deducir dónde está cada cosa sin memorizar nada.</p>
+  <div class="modos">
+    <button type="button" id="m-explorar" aria-pressed="true">Explorar</button>
+    <button type="button" id="m-reglas" aria-pressed="false">4 reglas</button>
+    <button type="button" id="m-reto" aria-pressed="false">8 retos</button>
+  </div>
+</header>
+
+<style>
+.mapa{background:var(--panel);border:1px solid var(--borde);border-radius:14px;padding:16px 14px;margin-bottom:14px}
+.regla{display:flex;justify-content:space-between;font-family:var(--mono);font-size:11px;color:var(--tenue);margin-bottom:6px}
+.cinta{display:flex;height:54px;border-radius:7px;overflow:hidden;border:1px solid var(--borde)}
+.seg{border:0;padding:0;cursor:pointer;position:relative;transition:filter .15s;min-width:3px;
+  border-right:1px solid rgba(6,16,14,.55)}
+.seg:last-child{border-right:0}
+.seg:hover{filter:brightness(1.35)}
+.seg:focus-visible{outline:2px solid var(--texto);outline-offset:-2px}
+.seg.utr{background:#3c4a47} .seg.estruct{background:#8a6a24} .seg.noestruct{background:#1f5d4e}
+.seg.sel{filter:brightness(1.7)}
+.seg.ok{background:#2f7a5f} .seg.err{background:#7a2639}
+.cinta.enfoque .seg{opacity:.22} .cinta.enfoque .seg.destaca{opacity:1;filter:brightness(1.5)}
+.fichas.enfoque .ficha{opacity:.3} .fichas.enfoque .ficha.destaca{opacity:1;border-color:var(--estruct);color:var(--estruct)}
+.cinta-pies{display:flex;margin-top:7px;font-family:var(--mono);font-size:10px;color:var(--tenue)}
+.leyenda{display:flex;gap:14px;flex-wrap:wrap;margin-top:12px;font-family:var(--mono);font-size:11px;
+  letter-spacing:.05em;text-transform:uppercase;color:var(--tenue)}
+.leyenda i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:middle}
+.fichas{display:flex;flex-wrap:wrap;gap:7px;margin-top:14px}
+.ficha{background:#0a1715;border:1px solid var(--borde);color:var(--texto);border-radius:8px;padding:7px 11px;
+  font:600 14px var(--mono);cursor:pointer;transition:border-color .15s,background .15s}
+.ficha:hover{border-color:var(--noestruct)}
+.ficha:focus-visible{outline:2px solid var(--estruct);outline-offset:2px}
+.ficha.sel{border-color:var(--estruct);background:#2a2110;color:var(--estruct)}
+.ficha.ok{border-color:var(--noestruct);background:#0f2a24;color:var(--noestruct)}
+.ficha.err{border-color:var(--alerta);background:#2a1119;color:var(--alerta)}
+</style>
+<section class="mapa">
+  <div class="regla"><span>1</span><span>10 723 nt</span></div>
+  <div class="cinta" id="cinta" role="group" aria-label="Mapa del genoma a escala"></div>
+  <div class="leyenda">
+    <span><i style="background:#3c4a47"></i>no se traduce</span>
+    <span><i style="background:#8a6a24"></i>estructural</span>
+    <span><i style="background:#1f5d4e"></i>no estructural</span>
+  </div>
+  <div class="fichas" id="fichas"></div>
+</section>
+
+<style>
+.detalle{background:var(--panel);border:1px solid var(--borde);border-radius:14px;padding:20px 18px}
+.detalle .kicker{font-family:var(--mono);font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--estruct);margin:0 0 6px}
+.detalle h2{font-size:clamp(20px,5.4vw,25px);line-height:1.16;font-weight:800;margin-bottom:4px}
+.detalle .coord{font-family:var(--mono);font-size:13px;color:var(--tenue);margin:0 0 14px}
+.detalle p.cuerpo{margin:0;color:var(--tenue)}
+.detalle p.cuerpo + p.cuerpo{margin-top:10px}
+.detalle b{color:var(--texto);font-weight:600}
+.ops{display:flex;flex-direction:column;gap:9px;margin-top:14px}
+.op{display:block;width:100%;text-align:left;background:#0a1715;color:var(--texto);border:1px solid var(--borde);
+  border-radius:10px;padding:12px 13px;font:inherit;cursor:pointer;transition:border-color .15s,background .15s}
+.op:hover:not(:disabled){border-color:var(--noestruct);background:#0e211d}
+.op:focus-visible{outline:2px solid var(--estruct);outline-offset:2px}
+.op:disabled{cursor:default;opacity:.45}
+.op.ok{border-color:var(--noestruct);background:#0f2a24;opacity:1}
+.op.err{border-color:var(--alerta);background:#2a1119;opacity:1}
+.regla-num{font-family:var(--display);font-size:13px;font-weight:800;color:var(--estruct);letter-spacing:.1em}
+.veredicto{margin-top:18px;border-left:3px solid var(--borde);padding:2px 0 2px 14px}
+.veredicto h3{font-size:17px;font-weight:800;margin-bottom:4px}
+.veredicto.ok h3{color:var(--noestruct)} .veredicto.no h3{color:var(--alerta)}
+.veredicto p{margin:0;color:var(--tenue)}
+.avanzar{margin-top:16px;background:var(--noestruct);color:#06100e;border:0;border-radius:10px;padding:12px 20px;
+  font:600 16px var(--cuerpo);cursor:pointer}
+.avanzar:focus-visible{outline:2px solid var(--estruct);outline-offset:2px}
+.marcador{display:flex;align-items:center;gap:10px;margin:0 0 14px;font-family:var(--mono);font-size:12px;
+  letter-spacing:.08em;text-transform:uppercase;color:var(--tenue)}
+.pasos{display:flex;gap:5px;flex:1}
+.paso{height:6px;flex:1;background:var(--borde);border-radius:3px}
+.paso.hecho{background:var(--noestruct)} .paso.fallo{background:var(--alerta)} .paso.ahora{background:var(--estruct)}
+.oculto{display:none}
+.nota{margin-top:26px;border-top:1px solid var(--borde);padding-top:20px}
+.nota h2{font-size:19px;margin-bottom:10px}
+.nota p{color:var(--tenue);margin:0 0 10px;font-size:15px;max-width:62ch}
+.nota b{color:var(--texto)}
+.nota a{color:var(--tenue)}
+</style>
+<div class="marcador oculto" id="marcador"><span id="contador">Reto 1 / 8</span><span class="pasos" id="pasos" aria-hidden="true"></span></div>
+<section class="detalle" id="detalle" aria-live="polite"></section>
+
+<section class="nota">
+  <h2>De dónde salen estos números</h2>
+  <p>El mapa usa la secuencia de referencia <b>NC_001474.2</b> del NCBI, la cepa tailandesa 16681 del serotipo 2. La pauta de lectura va de la letra 97 a la 10 272, y las coordenadas de cada pieza se derivan del largo de cada proteína madura: 3391 aminoácidos en total, que calzan exactamente con esas 10 176 letras, contando el codón de parada.</p>
+  <p>La secuencia completa se descarga gratis del GenBank. Si quieres que los alumnos la vean de verdad, bajar ese archivo y abrirlo en un editor de texto es un buen complemento de este ejercicio: diez mil letras seguidas impresionan más que cualquier explicación.</p>
+  <p><a href="index.html">← Volver a los cinco módulos</a></p>
+</section>
+
+</main>
+<script>
+const L = 10723;
+const G = [
+  { id:"utr5", n:"5' UTR", tipo:"utr", ini:1, fin:96,
+    t:"No codifica ninguna proteína. Sus 96 letras se pliegan en horquillas que funcionan como señal de arranque: sin esa estructura, la polimerasa no sabe dónde empezar a copiar.",
+    t2:"Es de las zonas más conservadas entre los cuatro serotipos, porque el plegado no tolera cambios." },
+  { id:"C", n:"Cápside", tipo:"estruct", ini:97, fin:438, aa:114,
+    t:"Envuelve y empaqueta el ARN para formar el núcleo del virus. Es la primera pieza que se traduce.",
+    t2:"Lleva un ancla que la mantiene pegada a la membrana hasta que se corta." },
+  { id:"prM", n:"prM", tipo:"estruct", ini:439, fin:936, aa:166,
+    t:"Acompaña a la proteína de envoltura como niñera: impide que se active antes de tiempo mientras el virus todavía está dentro de la célula.",
+    t2:"Se corta justo antes de salir. Las partículas que conservan prM son inmaduras y poco infecciosas por sí solas, pero tienen un papel central en la agravación por anticuerpos." },
+  { id:"E", n:"Envoltura (E)", tipo:"estruct", ini:937, fin:2421, aa:495,
+    t:"La llave de entrada: con ella el virus se pega a la célula y fusiona membranas para meter su ARN. Es también el blanco principal de los anticuerpos neutralizantes.",
+    t2:"Su dominio III concentra lo que distingue a un serotipo de otro. Ahí está la razón de que haber tenido dengue 2 no te proteja del dengue 3." },
+  { id:"NS1", n:"NS1", tipo:"noestruct", ini:2422, fin:3477, aa:352,
+    t:"La única no estructural que la célula secreta a la sangre. Por eso la prueba rápida de dengue la busca: aparece desde el primer día de fiebre, antes que los anticuerpos.",
+    t2:"También participa en el daño a los vasos sanguíneos que caracteriza a los casos graves." },
+  { id:"NS2A", n:"NS2A", tipo:"noestruct", ini:3478, fin:4131, aa:218,
+    t:"Organiza el ensamblaje de partículas nuevas y bloquea la señal de interferón, que es la alarma antiviral de la célula." },
+  { id:"NS2B", n:"NS2B", tipo:"noestruct", ini:4132, fin:4521, aa:130,
+    t:"No corta nada por sí sola, pero sin ella la tijera NS3 no funciona: es su cofactor obligatorio. Las dos trabajan como una sola máquina." },
+  { id:"NS3", n:"NS3", tipo:"noestruct", ini:4522, fin:6375, aa:618,
+    t:"Dos herramientas en una proteína: una proteasa que corta la proteína gigante en sus diez piezas, y una helicasa que desenrolla el ARN para copiarlo.",
+    t2:"Por ser indispensable y tener un sitio activo bien definido, es la diana favorita de los antivirales en desarrollo." },
+  { id:"NS4A", n:"NS4A", tipo:"noestruct", ini:6376, fin:6756, aa:127,
+    t:"Deforma las membranas internas de la célula para construir las burbujas donde el virus se copia, protegido de los sensores celulares." },
+  { id:"2K", n:"2K", tipo:"noestruct", ini:6757, fin:6825, aa:23,
+    t:"La pieza más pequeña de todas: 23 aminoácidos. Es un péptido señal que separa NS4A de NS4B y dirige su colocación en la membrana.",
+    t2:"En la cinta apenas se ve, y ese es justamente el punto: a escala real, mide seis décimas de uno por ciento del genoma." },
+  { id:"NS4B", n:"NS4B", tipo:"noestruct", ini:6826, fin:7569, aa:248,
+    t:"Su trabajo principal es sabotear la respuesta de interferón, dejando a la célula sin poder avisar a sus vecinas que está infectada." },
+  { id:"NS5", n:"NS5", tipo:"noestruct", ini:7570, fin:10269, aa:900,
+    t:"La pieza más grande y la más conservada entre los cuatro serotipos. Reúne dos funciones: la polimerasa que copia el genoma y una metiltransferasa que le pone al ARN un disfraz químico para que la célula lo tome por propio.",
+    t2:"Copia con errores, cerca de uno cada diez mil letras. De esa imprecisión sale toda la variabilidad del virus, incluidas las mutaciones que escapan a los anticuerpos." },
+  { id:"utr3", n:"3' UTR", tipo:"utr", ini:10273, fin:10723,
+    t:"Otras 451 letras que no codifican proteína. Se pliegan en estructuras que la célula no logra degradar del todo, y los pedazos que sobreviven actúan por su cuenta bloqueando defensas celulares." }
+];
+
+const REGLAS = [
+  { n:"Primero lo que viaja, después lo que trabaja", corto:"primero lo que viaja", destaca:["C","prM","E"],
+    t:"Las tres piezas resaltadas son las únicas que se empaquetan y salen dentro del virus. Todo lo que viene después es maquinaria que se queda trabajando en la célula infectada y nunca viaja.",
+    t2:"Con esa sola división ya no hace falta memorizar dónde está la cápside: lo que se empaqueta está al comienzo, siempre, y en los cuatro serotipos." },
+  { n:"Los impares son obreros, los pares son andamios", corto:"obreros y andamios", destaca:["NS1","NS3","NS5"],
+    t:"Mira solo los tamaños. Las resaltadas miden 352, 618 y 900 aminoácidos y son las que hacen trabajo químico: secretarse a la sangre, cortar, copiar. Las que quedan apagadas miden entre 127 y 248 y son todas proteínas de membrana.",
+    t2:"Esas pequeñas no catalizan nada: organizan el espacio donde ocurre el trabajo y estorban a las defensas de la célula. El patrón alterna obrero, andamio, andamio, obrero." },
+  { n:"Lo que trabaja junto está junto", corto:"lo que trabaja junto, junto", destaca:["NS2B","NS3"],
+    t:"NS3 es la tijera que corta la proteína gigante, pero no funciona sola: necesita a NS2B como cofactor obligatorio. Y ahí está, pegada justo antes.",
+    t2:"No es casualidad. Como todas se cortan de la misma proteína gigante, las vecinas quedan liberadas en el mismo sitio y al mismo tiempo, en concentración alta. La vecindad en el genoma se traduce en vecindad física." },
+  { n:"Lo que el sistema inmune ve, muta", corto:"lo que se ve, muta", destaca:["E"],
+    t:"La pieza resaltada es la más variable de todo el genoma, y es justamente la que los anticuerpos reconocen. Cada cambio que la vuelva irreconocible le da ventaja al virus.",
+    t2:"Lo contrario pasa con NS5 y los extremos no traducidos, los tramos más conservados: nadie los ve desde afuera y cualquier cambio arruina la copia del genoma. Es la misma regla del fago que muta su PAM porque es lo que Cas9 mira." }
+];
+
+const RETOS = [
+  { regla:1, tipo:"mapa", p:"Un virus recién armado sale de la célula. ¿Qué pieza va dentro de él?",
+    ayuda:"Toca cualquiera de las que viajan empaquetadas.", r:["C","prM","E"],
+    e:"Cápside, prM y envoltura: las tres primeras. Todo lo que viene después se queda en la célula infectada y muere con ella.",
+    f:"Esa es maquinaria: trabaja dentro de la célula y no viaja. Busca en el primer tramo del genoma." },
+  { regla:1, tipo:"opciones", p:"Todo el genoma se traduce como una sola proteína gigante. ¿Qué consecuencia tiene eso?",
+    ops:[
+      { t:"Se fabrica la misma cantidad de cada pieza, le sirva mucho o poco al virus", bien:true,
+        e:"Exacto, y es una limitación seria. El virus no puede subir la producción de una pieza sin subir la de todas. Ajusta las cantidades después, por la velocidad con que corta cada unión y por lo rápido que se degrada cada pieza." },
+      { t:"Se fabrica más de las primeras, porque el ribosoma empieza por ahí", bien:false,
+        e:"No: el ribosoma recorre todo el mensaje de una pasada. Si llega al final, produjo una copia de cada pieza, ni más ni menos." },
+      { t:"Cada pieza se enciende y se apaga por separado, según haga falta", bien:false,
+        e:"Eso ocurre en organismos con genes independientes. Aquí hay un solo mensaje continuo: o se traduce todo, o no se traduce nada." }
+    ] },
+  { regla:2, tipo:"mapa", p:"Sin leer los nombres, solo por tamaño: ¿cuál esperarías que reúna dos funciones enzimáticas?",
+    ayuda:"La regla dice que el trabajo químico pesa.", r:["NS5"],
+    e:"NS5, con 900 aminoácidos, un cuarto del genoma entero. Y en efecto hace dos cosas: copia el ARN y le pone un disfraz químico para que la célula no lo reconozca como ajeno.",
+    f:"Demasiado pequeña. Una proteína con dos sitios activos necesita volumen; busca el bloque más ancho de la cinta." },
+  { regla:2, tipo:"opciones", p:"Descubres una proteína viral nueva: 130 aminoácidos, insoluble, anclada a la membrana. ¿Qué papel es más probable?",
+    ops:[
+      { t:"Organiza el espacio donde trabajan otras: un andamio", bien:true,
+        e:"Es la apuesta correcta. Pequeña más anclada a membrana casi siempre significa estructura, no química: deforma membranas, acerca piezas o bloquea sensores de la célula." },
+      { t:"Es la polimerasa que copia el genoma", bien:false,
+        e:"Imposible por tamaño. Una polimerasa necesita un bolsillo donde quepa el ARN y varios dominios; con 130 aminoácidos no alcanza ni para empezar." },
+      { t:"Se secreta a la sangre y sirve para diagnosticar", bien:false,
+        e:"Si está anclada a la membrana, no se secreta. Esas dos características se excluyen." }
+    ] },
+  { regla:3, tipo:"mapa", p:"NS3 no funciona sola: necesita un cofactor. Sin saber cuál es, ¿dónde lo buscarías?",
+    ayuda:"La regla tres responde sola.", r:["NS2B"],
+    e:"NS2B, su vecina inmediata. La proteasa y su cofactor se liberan del mismo corte, en el mismo punto de la membrana, así que se encuentran de inmediato.",
+    f:"Buscas demasiado lejos. Si dos piezas tienen que acoplarse para funcionar, lo esperable es que sean vecinas en el genoma." },
+  { regla:3, tipo:"opciones", p:"¿Por qué las piezas que trabajan juntas tienden a estar pegadas en el genoma?",
+    ops:[
+      { t:"Porque se liberan del mismo corte, en el mismo sitio y al mismo tiempo", bien:true,
+        e:"Eso es. Salen juntas de la proteína gigante, en concentración alta y en el mismo rincón de la membrana. Encontrarse les cuesta poco, y la selección favorece esa vecindad." },
+      { t:"Por azar: con solo diez piezas, algunas tienen que quedar cerca", bien:false,
+        e:"El azar explicaría una coincidencia, no un patrón que se repite en toda la familia de virus y en los cuatro serotipos." },
+      { t:"Porque el ribosoma las deja unidas al traducirlas", bien:false,
+        e:"El ribosoma une todo con todo: produce una sola cadena continua. Lo que decide qué queda junto después son los cortes, no la traducción." }
+    ] },
+  { regla:4, tipo:"mapa", p:"¿Cuál esperarías que sea la pieza más variable entre cepas del virus?",
+    ayuda:"Pregunta qué parte queda expuesta a la mirada del sistema inmune.", r:["E"],
+    e:"La envoltura. Es lo que los anticuerpos reconocen, así que toda mutación que la vuelva irreconocible se premia. Lo visible cambia.",
+    f:"Esa pieza nadie la ve desde afuera, y lo que no se ve no está bajo presión de cambiar. Piensa en qué toca el anticuerpo." },
+  { regla:4, tipo:"opciones", p:"Una vacuna y un antiviral no apuntan al mismo sitio del virus. ¿Por qué?",
+    ops:[
+      { t:"La vacuna necesita lo que el sistema inmune ve; el antiviral, lo que casi no cambia", bien:true,
+        e:"Ese es el dilema completo. La vacuna tiene que apuntar a la envoltura, que es lo único que los anticuerpos reconocen, y es justo lo más variable. El antiviral apunta a NS3 o NS5, invisibles para el sistema inmune pero imposibles de cambiar sin romperse." },
+      { t:"La vacuna apunta a lo más conservado y el antiviral a lo más variable", bien:false,
+        e:"Al revés. De nada sirve vacunar contra algo que los anticuerpos no pueden ver, por conservado que sea." },
+      { t:"Las dos apuntan a la polimerasa, por distintos motivos", bien:false,
+        e:"El antiviral sí. Pero la polimerasa trabaja escondida dentro de la célula, donde ningún anticuerpo llega, así que como blanco de vacuna no sirve." }
+    ] }
+];
+
+function barajar(n){
+  const a = Array.from({length:n}, (_,k) => k);
+  for (let k = a.length - 1; k > 0; k--) { const j = Math.floor(Math.random()*(k+1)); const t=a[k]; a[k]=a[j]; a[j]=t; }
+  return a;
+}
+const el = id => document.getElementById(id);
+let ordenOps = [];
+let modo = "explorar", sel = null, i = 0, res = [], bloqueado = false, regla = 0;
+
+function largo(g){ return g.fin - g.ini + 1; }
+function fmt(n){ return n.toLocaleString("es-PE"); }
+
+function pintarMapa(){
+  el("cinta").innerHTML = G.map(g =>
+    '<button type="button" class="seg ' + g.tipo + '" data-id="' + g.id + '" style="flex:' + largo(g) +
+    ' 0 auto" title="' + g.n + '" aria-label="' + g.n + '"></button>').join("");
+  el("fichas").innerHTML = G.map(g =>
+    '<button type="button" class="ficha" data-id="' + g.id + '">' + g.n + "</button>").join("");
+  document.querySelectorAll("[data-id]").forEach(b =>
+    b.addEventListener("click", () => elegir(b.dataset.id)));
+}
+
+function limpiar(){
+  document.querySelectorAll("[data-id]").forEach(b => b.classList.remove("sel","ok","err","destaca"));
+  el("cinta").classList.remove("enfoque");
+  el("fichas").classList.remove("enfoque");
+}
+
+function enfocar(ids){
+  limpiar();
+  el("cinta").classList.add("enfoque");
+  el("fichas").classList.add("enfoque");
+  ids.forEach(id => document.querySelectorAll('[data-id="' + id + '"]').forEach(b => b.classList.add("destaca")));
+}
+
+function elegir(id){
+  if (modo === "explorar") { limpiar(); sel = id;
+    document.querySelectorAll('[data-id="' + id + '"]').forEach(b => b.classList.add("sel"));
+    verDetalle(); return; }
+  if (modo === "reglas") return;
+  if (bloqueado) return;
+  const r = RETOS[i];
+  if (r.tipo !== "mapa") return;
+  const g = G.find(x => x.id === id), acierto = r.r.indexOf(id) >= 0;
+  if (res[i] === undefined) res[i] = acierto;
+  document.querySelectorAll('[data-id="' + id + '"]').forEach(b => b.classList.add(acierto ? "ok" : "err"));
+  cabeceraReto(r, '<div class="veredicto ' + (acierto ? "ok" : "no") + '"><h3>' +
+    (acierto ? "Correcto: " + g.n : "Esa es " + g.n) + "</h3><p>" + (acierto ? r.e : r.f) + "</p></div>" +
+    (acierto ? botonSiguiente() : ""));
+  if (acierto) { bloqueado = true; el("sig").addEventListener("click", siguiente); }
+  pintarPasos();
+}
+
+function botonSiguiente(){
+  return '<button class="avanzar" id="sig" type="button">' +
+    (i === RETOS.length - 1 ? "Ver resultado" : "Siguiente reto") + "</button>";
+}
+
+function cabeceraReto(r, resto){
+  el("detalle").innerHTML = '<p class="kicker">Regla ' + r.regla + " · " + REGLAS[r.regla-1].corto +
+    '</p><h2>' + r.p + "</h2>" + resto;
+}
+
+function verReto(){
+  const r = RETOS[i];
+  limpiar();
+  document.querySelector(".mapa").classList.toggle("oculto", r.tipo === "opciones");
+  if (r.tipo === "mapa") {
+    cabeceraReto(r, '<p class="coord">' + r.ayuda + " Toca el bloque en la cinta o su ficha.</p>");
+  } else {
+    ordenOps = barajar(r.ops.length);
+    cabeceraReto(r, '<div class="ops">' + ordenOps.map(idx =>
+      '<button type="button" class="op" data-op="' + idx + '">' + r.ops[idx].t + "</button>").join("") + "</div>");
+    el("detalle").querySelectorAll(".op").forEach(b =>
+      b.addEventListener("click", () => responderOp(Number(b.dataset.op))));
+  }
+  pintarPasos();
+}
+
+function responderOp(n){
+  const r = RETOS[i], o = r.ops[n];
+  if (res[i] === undefined) res[i] = !!o.bien;
+  const bs = el("detalle").querySelectorAll(".op");
+  const pos = ordenOps.indexOf(n);
+  bs[pos].classList.add(o.bien ? "ok" : "err");
+  if (o.bien) bs.forEach(b => { b.disabled = true; }); else bs[pos].disabled = true;
+  const previo = el("detalle").querySelector(".veredicto");
+  if (previo) previo.remove();
+  const sigPrevio = el("detalle").querySelector("#sig");
+  if (sigPrevio) sigPrevio.remove();
+  el("detalle").insertAdjacentHTML("beforeend", '<div class="veredicto ' + (o.bien ? "ok" : "no") + '"><h3>' +
+    (o.bien ? "Correcto" : "No es esa") + "</h3><p>" + o.e + "</p></div>" + (o.bien ? botonSiguiente() : ""));
+  if (o.bien) el("sig").addEventListener("click", siguiente);
+  pintarPasos();
+}
+
+function siguiente(){
+  bloqueado = false; i++;
+  if (i >= RETOS.length) cerrar(); else verReto();
+}
+
+function pintarPasos(){
+  el("pasos").innerHTML = RETOS.map((_, n) => {
+    const r = res[n];
+    const c = r === undefined ? (n === i ? "ahora" : "") : (r ? "hecho" : "fallo");
+    return '<span class="paso ' + c + '"></span>';
+  }).join("");
+  el("contador").textContent = i < RETOS.length ? "Reto " + (i+1) + " / " + RETOS.length : "Terminado";
+}
+
+function cerrar(){
+  limpiar();
+  document.querySelector(".mapa").classList.remove("oculto");
+  const ok = res.filter(Boolean).length;
+  el("detalle").innerHTML = '<p class="kicker">Terminado</p><h2>' + ok + ' de ' + RETOS.length +
+    ' a la primera</h2><p class="cuerpo">Ninguna de estas respuestas estaba en el mapa: todas salían de las cuatro reglas. Eso es lo que separa entender de memorizar.</p>' +
+    '<button class="avanzar" id="sig" type="button">Empezar de nuevo</button>';
+  el("sig").addEventListener("click", () => { i = 0; res = []; verReto(); });
+  pintarPasos();
+}
+
+function verRegla(){
+  const r = REGLAS[regla];
+  enfocar(r.destaca);
+  el("detalle").innerHTML = '<p class="kicker"><span class="regla-num">REGLA ' + (regla+1) + ' DE 4</span></p><h2>' +
+    r.n + '</h2><p class="cuerpo">' + r.t + '</p><p class="cuerpo">' + r.t2 + "</p>" +
+    '<button class="avanzar" id="sig" type="button">' +
+    (regla === REGLAS.length - 1 ? "Volver a la regla 1" : "Regla siguiente") + "</button>";
+  el("sig").addEventListener("click", () => { regla = (regla + 1) % REGLAS.length; verRegla(); });
+}
+
+function verDetalle(){
+  const g = G.find(x => x.id === sel);
+  if (!g) { el("detalle").innerHTML = '<p class="kicker">Explorar</p><h2>Toca cualquier bloque</h2><p class="cuerpo">Cada bloque de la cinta es una región del genoma, con su ancho proporcional a su tamaño real. Las fichas de abajo sirven para los bloques más finos.</p>'; return; }
+  const pct = (largo(g) / L * 100).toFixed(1);
+  el("detalle").innerHTML = '<p class="kicker">' + (g.tipo === "utr" ? "No se traduce" : g.tipo === "estruct" ? "Proteína estructural" : "Proteína no estructural") +
+    '</p><h2>' + g.n + '</h2><p class="coord">letras ' + fmt(g.ini) + " a " + fmt(g.fin) + " · " + fmt(largo(g)) + " nt · " +
+    (g.aa ? fmt(g.aa) + " aminoácidos · " : "") + pct + '% del genoma</p><p class="cuerpo">' + g.t + "</p>" +
+    (g.t2 ? '<p class="cuerpo">' + g.t2 + "</p>" : "");
+}
+
+function cambiarModo(m){
+  modo = m;
+  el("m-explorar").setAttribute("aria-pressed", String(m === "explorar"));
+  el("m-reglas").setAttribute("aria-pressed", String(m === "reglas"));
+  el("m-reto").setAttribute("aria-pressed", String(m === "reto"));
+  el("marcador").classList.toggle("oculto", m !== "reto");
+  limpiar(); sel = null; bloqueado = false;
+  document.querySelector(".mapa").classList.remove("oculto");
+  if (m === "reto") { i = 0; res = []; verReto(); }
+  else if (m === "reglas") { regla = 0; verRegla(); }
+  else verDetalle();
+}
+el("m-explorar").addEventListener("click", () => cambiarModo("explorar"));
+el("m-reglas").addEventListener("click", () => cambiarModo("reglas"));
+el("m-reto").addEventListener("click", () => cambiarModo("reto"));
+
+pintarMapa();
+verDetalle();
+</script>
+</body>
+</html>
