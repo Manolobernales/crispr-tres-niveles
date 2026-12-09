@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Virus contra defensas</title>
-<meta name="description" content="Clase de genética en cinco módulos interactivos: CRISPR como sistema inmune bacteriano y el genoma del dengue.">
+<meta name="description" content="Clase de genética en seis módulos interactivos: CRISPR como sistema inmune bacteriano, el genoma del dengue y la vacuna.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&family=IBM+Plex+Mono:wght@400;600&family=Source+Sans+3:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
@@ -12,7 +12,7 @@
 /* Puerta de entrada: dos bloques de módulos, tarjetas numeradas, misma paleta de campo oscuro. */
 :root{
   --fondo:#06100e; --panel:#0d1c1a; --borde:#1c312e;
-  --bacteria:#5fe3c0; --fago:#ff5d7a; --pam:#ffc247; --morado:#b79af0;
+  --bacteria:#5fe3c0; --fago:#ff5d7a; --pam:#ffc247; --morado:#b79af0; --llave:#e08ad8;
   --texto:#e8f3f0; --tenue:#8ba6a1;
   --display:"Bricolage Grotesque",Georgia,serif;
   --cuerpo:"Source Sans 3",system-ui,sans-serif;
@@ -45,9 +45,9 @@ h1 em{font-style:normal;color:var(--bacteria)}
 <header>
   <p class="eyebrow">Clase · genética y sistemas inmunes</p>
   <h1>Virus contra <em>defensas</em></h1>
-  <p class="bajada">Cinco módulos interactivos. El primer bloque sigue cómo una bacteria aprende a defenderse de un virus, archivando pedazos de su ADN. El segundo cruza al otro lado: el genoma de un virus que nos ataca a nosotros.</p>
+  <p class="bajada">Seis módulos interactivos. El primer bloque sigue cómo una bacteria aprende a defenderse de un virus, archivando pedazos de su ADN. El segundo cruza al otro lado: el genoma de un virus que nos ataca a nosotros, y la vacuna que intenta frenarlo.</p>
   <div class="totales">
-    <span class="chip">80 a 100 minutos en total</span>
+    <span class="chip">105 a 130 minutos en total</span>
     <span class="chip">Sin conocimientos previos</span>
     <span class="chip">Funciona en celular</span>
   </div>
@@ -67,18 +67,18 @@ h1 em{font-style:normal;color:var(--bacteria)}
 .fila{display:flex;align-items:flex-start;gap:15px}
 .num{font-family:var(--display);font-size:42px;font-weight:800;line-height:.8;flex:none;width:54px;color:var(--borde)}
 .n1 .num{color:#1f4a42} .n2 .num{color:#4a3a18} .n3 .num{color:#4a1a26}
-.n4 .num{color:#3a2440} .n5 .num{color:#1c3f52}
+.n4 .num{color:#3a2440} .n5 .num{color:#1c3f52} .n6 .num{color:#46243f}
 .cuerpo-nivel{flex:1;min-width:0}
 .meta{font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--tenue);margin:0 0 6px}
 .n1 .meta{color:var(--bacteria)} .n2 .meta{color:var(--pam)} .n3 .meta{color:var(--fago)}
-.n4 .meta{color:var(--morado)} .n5 .meta{color:#79c2e8}
+.n4 .meta{color:var(--morado)} .n5 .meta{color:#79c2e8} .n6 .meta{color:var(--llave)}
 .nivel h3{font-family:var(--display);font-size:23px;font-weight:800;letter-spacing:-.01em;margin-bottom:8px}
 .nivel p{margin:0 0 12px;color:var(--tenue)}
 .aprende{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
 .aprende li{font-family:var(--mono);font-size:11px;color:var(--tenue);border:1px solid var(--borde);border-radius:6px;padding:4px 9px}
 .entrar{display:inline-block;margin-top:14px;font-weight:600;color:var(--bacteria)}
 .n2 .entrar{color:var(--pam)} .n3 .entrar{color:var(--fago)}
-.n4 .entrar{color:var(--morado)} .n5 .entrar{color:#79c2e8}
+.n4 .entrar{color:var(--morado)} .n5 .entrar{color:#79c2e8} .n6 .entrar{color:var(--llave)}
 .estado{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--bacteria);margin-left:10px}
 </style>
 
@@ -144,9 +144,9 @@ h1 em{font-style:normal;color:var(--bacteria)}
 
 <section class="bloque b2">
   <header>
-    <p class="rotulo">Bloque 2 · un módulo</p>
-    <h2>Del otro lado: el genoma de un virus</h2>
-    <p>La misma lógica, cambiando de bando. Ahora el atacado somos nosotros, y el genoma que se abre es el del virus.</p>
+    <p class="rotulo">Bloque 2 · dos módulos</p>
+    <h2>Del otro lado: el virus y la vacuna</h2>
+    <p>La misma lógica, cambiando de bando. Ahora el atacado somos nosotros: primero se abre el genoma del virus, y después se intenta frenarlo.</p>
   </header>
 
   <a class="nivel n5" href="nivel-5.html">
@@ -158,6 +158,19 @@ h1 em{font-style:normal;color:var(--bacteria)}
         <p>El serotipo 2 dibujado a escala real sobre la secuencia de referencia del NCBI. Se explora pieza por pieza, se recorren las cuatro reglas que hacen deducible el mapa, y ocho retos de razonamiento obligan a aplicarlas en vez de memorizar.</p>
         <ul class="aprende"><li>poliproteína</li><li>envoltura y NS5</li><li>obreros y andamios</li><li>lo que se ve, muta</li></ul>
         <span class="entrar">Abrir el módulo 5 →</span>
+      </div>
+    </div>
+  </a>
+
+  <a class="nivel n6" href="nivel-6.html" data-clave="vacuna-modulo-6" data-total="6">
+    <div class="fila">
+      <span class="num">06</span>
+      <div class="cuerpo-nivel">
+        <p class="meta">6 pasos · 25 minutos más discusión</p>
+        <h3>La llave equivocada</h3>
+        <p>Por qué la segunda vez que te da dengue puede ser peor que la primera: el anticuerpo que, en vez de bloquear al virus, se lo entrega al macrófago. Y de ahí salen, una por una, las reglas con las que el Minsa vacuna contra el dengue en el Perú.</p>
+        <ul class="aprende"><li>opsonización</li><li>agravación por anticuerpos</li><li>seroprevalencia</li><li>virus vivo atenuado</li><li>las reglas del Minsa</li></ul>
+        <span class="entrar">Entrar al módulo 6 →</span><span class="estado"></span>
       </div>
     </div>
   </a>
@@ -178,7 +191,12 @@ h1 em{font-style:normal;color:var(--bacteria)}
   <p>En el último paso del módulo 1 el estudiante distingue <b>TTAGAAA</b> de una secuencia casi idéntica, sin saber todavía qué es. En el módulo 2 descubre que esas letras son el PAM, la señal que le da permiso a Cas9 para cortar. En el módulo 3 esa misma señal decide quién sobrevive, y mutarla es la jugada con la que el virus escapa.</p>
   <p>El módulo 4 da media vuelta y cuestiona lo aprendido: muestra que el sistema puede estar completo y aun así fallar, y que a veces conviene archivar menos. Es el mejor momento para discutir, porque ya tienen el mecanismo claro.</p>
   <p>El puente al bloque 2 es la cuarta regla del dengue: <b>lo que el sistema inmune ve, muta</b>. El fago muta su PAM porque es lo que Cas9 mira; el dengue muta su envoltura porque es lo que el anticuerpo mira. Es la misma presión, con otras moléculas, y conviene decirlo en voz alta al cruzar de un bloque al otro.</p>
+  <p>Entre el módulo 5 y el 6 hay un segundo puente, más concreto de lo que parece: la vacuna que se usa en el Perú está construida intercambiando <b>justamente los genes de prM y de la envoltura</b> que el alumno acaba de ubicar en la cinta del genoma. Lo demás, la cápside y toda la maquinaria NS, se queda igual. Es la cuarta regla del módulo 5 usada como instrucción de fabricación, y está explicada en el módulo 6 en un desplegable.</p>
+  <p>El módulo 6 cierra el argumento completo. Los tres momentos que hay que decir en voz alta son estos:</p>
+  <p class="hilo">el PAM evita que Cas9 corte su propio archivo → archivar más puede empeorar la defensa → el anticuerpo le entrega el virus al macrófago</p>
+  <p>Las tres son formas de una misma idea: <b>en todo sistema inmune, el poder y el peligro son la misma propiedad</b>. Lo que permite destruir a un invasor es lo que permite destruirse a uno mismo, o ser usado por él. Conviene aclarar también que los mecanismos no son equivalentes: lo que se repite es la forma del dilema, no la maquinaria.</p>
   <p>Si el grupo es grande, el módulo 3 funciona bien por equipos: unos defienden a la bacteria, otros atacan con el virus, y se discute cada decisión antes de tocar la pantalla.</p>
+  <p><b>Para el profesor, sobre el módulo 6:</b> usa la vacuna que realmente se aplica en el Perú, Qdenga, y las condiciones de la campaña del Minsa vigentes a diciembre de 2026. Conviene revisarlas antes de la clase, porque cambian. Hay una distinción que vale la pena cuidar al discutir: en personas sin dengue previo, lo que ocurre con esta vacuna es que <b>no se demostró</b> protección frente a dos de los cuatro serotipos, que no es lo mismo que haber demostrado daño. El módulo lo dice, pero es la confusión más fácil de cometer y conviene repetirla en voz alta.</p>
 </section>
 
 <footer>Caso CRISPR basado en Barrangou y colaboradores, <i>Science</i>, 2007. Genoma del dengue: secuencia de referencia NC_001474.2 del NCBI.</footer>

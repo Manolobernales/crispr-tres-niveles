@@ -1,0 +1,798 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>La llave equivocada · Virus contra defensas</title>
+<meta name="description" content="Módulo 6 de Virus contra defensas: por qué la segunda vez que te da dengue puede ser peor, y de dónde salen las reglas de la vacunación contra el dengue en el Perú.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&family=IBM+Plex+Mono:wght@400;600&family=Source+Sans+3:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+/* Módulo 6: seis pasos. El anticuerpo como asa, la curva con joroba, el decaimiento en el tiempo,
+   a quién le sirve más la vacuna según la zona, y de dónde salen las reglas del Minsa. */
+:root{
+  --fondo:#06100e; --panel:#0d1c1a; --borde:#1c312e;
+  --bacteria:#5fe3c0; --fago:#ff5d7a; --pam:#ffc247; --llave:#e08ad8;
+  --texto:#e8f3f0; --tenue:#8ba6a1;
+  --display:"Bricolage Grotesque",Georgia,serif;
+  --cuerpo:"Source Sans 3",system-ui,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,monospace;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:var(--fondo);color:var(--texto);font-family:var(--cuerpo);font-size:17px;line-height:1.55;
+  background-image:radial-gradient(ellipse 88% 42% at 50% -8%,rgba(224,138,216,.11),transparent 70%)}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0}
+main{max-width:760px;margin:0 auto;padding:24px 16px 64px}
+.volver{display:inline-block;margin-bottom:18px;font-family:var(--mono);font-size:12px;letter-spacing:.08em;
+  text-transform:uppercase;color:var(--tenue);text-decoration:none}
+.volver:hover{color:var(--llave)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--tenue);margin:0 0 8px}
+h1{font-size:clamp(32px,7.8vw,52px);font-weight:800;line-height:1;letter-spacing:-.025em}
+h1 em{font-style:normal;color:var(--llave)}
+.bajada{color:var(--tenue);margin:12px 0 20px;max-width:60ch}
+
+.marcador{display:flex;align-items:center;gap:10px;margin:0 0 14px;font-family:var(--mono);font-size:12px;
+  letter-spacing:.08em;text-transform:uppercase;color:var(--tenue)}
+.pasos{display:flex;gap:5px;flex:1}
+.paso-marca{height:6px;flex:1;background:var(--borde);border-radius:3px}
+.paso-marca.hecho{background:var(--llave)} .paso-marca.ahora{background:var(--pam)}
+
+.escena{background:var(--panel);border:1px solid var(--borde);border-radius:14px;padding:20px 18px;margin-bottom:14px}
+.escena .kicker{font-family:var(--mono);font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--llave);margin:0 0 6px}
+.escena h2{font-size:clamp(20px,5.4vw,26px);line-height:1.16;font-weight:800;margin-bottom:10px}
+.escena p{margin:0 0 12px;color:var(--tenue)}
+.escena p:last-child{margin-bottom:0}
+.escena b{color:var(--texto);font-weight:600}
+.escena [hidden]{display:none}
+
+.opciones{display:flex;flex-direction:column;gap:9px;margin-top:6px}
+.op{display:block;width:100%;text-align:left;background:#0a1715;color:var(--texto);border:1px solid var(--borde);
+  border-radius:10px;padding:13px;font:inherit;cursor:pointer;transition:border-color .15s,background .15s}
+.op:hover:not(:disabled){border-color:var(--llave);background:#0e211d}
+.op:focus-visible{outline:2px solid var(--pam);outline-offset:2px}
+.op:disabled{cursor:default;opacity:.45}
+.op.elegida{border-color:var(--llave);background:#2a1128;color:var(--llave)}
+.op.ok{border-color:var(--bacteria);background:#0f2a24;opacity:1}
+.op.err{border-color:var(--fago);background:#2a1119;opacity:1}
+.op small{display:block;font-size:13px;color:var(--tenue);margin-top:3px}
+
+.orden{margin:0 0 12px;padding-left:22px;color:var(--tenue)}
+.orden li{margin-bottom:5px}
+.orden b{color:var(--texto);font-weight:600}
+
+.ctrl{margin:16px 0}
+.ctrl label{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-size:15px;font-weight:600;margin-bottom:4px}
+.ctrl label b{font-family:var(--mono);font-size:14px;color:var(--pam);font-variant-numeric:tabular-nums;font-weight:600}
+.ctrl .pie{margin:0 0 8px;font-size:13px;color:var(--tenue)}
+input[type=range]{width:100%;accent-color:var(--llave);height:26px}
+input[type=range]:focus-visible{outline:2px solid var(--pam);outline-offset:3px}
+
+.escenario{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:6px}
+.escenario button{flex:1 1 30%;background:#0a1715;border:1px solid var(--borde);color:var(--texto);border-radius:10px;
+  padding:10px 8px;font:600 14px var(--cuerpo);cursor:pointer}
+.escenario button[aria-pressed=true]{border-color:var(--llave);background:#2a1128;color:var(--llave)}
+.escenario button:focus-visible{outline:2px solid var(--pam);outline-offset:2px}
+
+.visor{background:#0a1715;border:1px solid var(--borde);border-radius:12px;padding:16px;margin:14px 0}
+.visor svg{display:block;width:100%;height:auto}
+.relato{margin-top:12px;font-size:15px;color:var(--tenue)}
+.relato .final{display:block;margin-top:6px;font-weight:600}
+.final.base{color:var(--tenue)} .final.agrava{color:var(--fago)} .final.protege{color:var(--bacteria)}
+
+.zonas{width:100%;border-collapse:collapse;margin-top:14px;font-size:14px}
+.zonas th,.zonas td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--borde);color:var(--tenue)}
+.zonas th{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase}
+.zonas tr.visto td{color:var(--texto)}
+.zonas tr:not(.visto) td.oculta{color:#2b3f3b}
+
+.serotipos{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-top:12px}
+.st{border:1px solid var(--borde);border-radius:9px;padding:9px 6px;text-align:center;background:#0a1715}
+.st b{display:block;font:600 13px var(--mono);color:var(--texto)}
+.st span{display:block;font-size:11px;margin-top:3px;color:var(--tenue);line-height:1.3}
+.st.si{border-color:var(--bacteria)} .st.si b{color:var(--bacteria)}
+.st.duda{border-color:var(--pam)} .st.duda b{color:var(--pam)}
+
+.puntos{display:grid;grid-template-columns:repeat(20,1fr);gap:4px;margin:14px 0 10px}
+.pt{aspect-ratio:1;border-radius:50%;background:#16322c}
+.pt.amplia{background:var(--bacteria)} .pt.parcial{background:var(--pam)} .pt.nada{background:#1d3b36}
+.leyenda{display:flex;gap:14px;flex-wrap:wrap;font-family:var(--mono);font-size:11px;
+  letter-spacing:.06em;text-transform:uppercase;color:var(--tenue)}
+.leyenda i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;vertical-align:middle}
+
+.saldo{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-top:14px;padding-top:14px;border-top:1px solid var(--borde)}
+.saldo b{font-family:var(--display);font-size:clamp(30px,9vw,44px);font-weight:800;line-height:.9;
+  font-variant-numeric:tabular-nums;color:var(--bacteria)}
+.saldo.pocos b{color:var(--pam)}
+.saldo span{font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--tenue)}
+
+.reglas{display:flex;flex-direction:column;gap:9px;margin-top:4px}
+.regla-item{border:1px solid var(--borde);border-radius:10px;padding:12px 13px;background:#0a1715}
+.regla-item h3{font-size:15px;font-weight:800;margin-bottom:3px;color:var(--texto)}
+.regla-item p{margin:0;font-size:14px}
+.regla-item.resuelta{border-color:var(--bacteria)}
+.regla-item.resuelta h3{color:var(--bacteria)}
+
+.veredicto{margin-top:16px;border-left:3px solid var(--llave);padding:2px 0 2px 14px}
+.veredicto h3{font-size:17px;font-weight:800;margin-bottom:4px;color:var(--llave)}
+.veredicto p{margin:0;color:var(--tenue)}
+.veredicto.ok{border-left-color:var(--bacteria)} .veredicto.ok h3{color:var(--bacteria)}
+.veredicto.no{border-left-color:var(--fago)} .veredicto.no h3{color:var(--fago)}
+
+.aviso{margin-top:16px;border:1px solid var(--borde);border-radius:10px;padding:14px;background:#0a1715}
+.aviso h3{font-size:15px;font-weight:800;margin-bottom:6px;color:var(--pam)}
+.aviso p{margin:0 0 8px;font-size:14px}
+.aviso p:last-child{margin-bottom:0}
+
+.avanzar{margin-top:4px;background:var(--llave);color:#1a0718;border:0;border-radius:10px;padding:12px 20px;
+  font:600 16px var(--cuerpo);cursor:pointer}
+.avanzar:disabled{background:#2b3f3b;color:#6d8580;cursor:default}
+.avanzar:focus-visible{outline:2px solid var(--pam);outline-offset:2px}
+.pista{margin:10px 0 0;font-size:13px;color:var(--tenue);font-style:italic}
+.casos{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:12px 0 10px}
+.caso{border:1px solid var(--borde);border-radius:9px;padding:9px 6px;text-align:center;background:#0a1715}
+.caso b{display:block;font:600 14px var(--mono);color:#2b3f3b;line-height:1}
+.caso span{display:block;font-size:11px;margin-top:4px;color:var(--tenue);line-height:1.25}
+.caso.hecho{border-color:var(--bacteria)}
+.caso.hecho b{color:var(--bacteria)}
+.caso.hecho span{color:var(--texto)}
+.despliega{margin-top:16px;border:1px solid var(--borde);border-radius:10px;background:#0a1715;padding:12px 14px}
+.despliega summary{cursor:pointer;font-weight:600;font-size:15px;color:var(--llave)}
+.despliega summary:focus-visible{outline:2px solid var(--pam);outline-offset:3px}
+.despliega p{margin:10px 0 0;font-size:14px}
+
+.nota{margin-top:26px;border-top:1px solid var(--borde);padding-top:20px}
+.nota h2{font-size:19px;margin-bottom:10px}
+.nota p{color:var(--tenue);margin:0 0 10px;font-size:15px;max-width:62ch}
+.nota b{color:var(--texto)}
+.nota a{color:var(--tenue)}
+.hilo{font-family:var(--mono);font-size:13px;color:var(--llave);letter-spacing:.04em;
+  border:1px solid var(--borde);border-radius:10px;padding:12px 14px;margin-bottom:12px}
+</style>
+</head>
+<body>
+<main>
+<a class="volver" href="index.html">← Los seis módulos</a>
+
+<header>
+  <p class="eyebrow">Módulo 6 · Dengue · la vacuna en el Perú</p>
+  <h1>La llave <em>equivocada</em></h1>
+  <p class="bajada">Un anticuerpo agarra al virus y se lo entrega al macrófago para que se lo coma. Pero si no alcanza a bloquearlo, se lo entrega igual, vivo. La defensa se vuelve transporte. Eso explica por qué la segunda vez que te da dengue puede ser peor que la primera, y de dónde salen, una por una, las reglas con las que se vacuna en el Perú.</p>
+</header>
+
+<div class="marcador"><span id="contador">Paso 1 / 6</span><span class="pasos" id="pasos" aria-hidden="true"></span></div>
+
+<!-- ───────────── Paso 1 · apertura ───────────── -->
+<section class="escena" data-paso="0" aria-live="polite">
+  <p class="kicker">Antes de empezar</p>
+  <h2>Dos hermanos en la cola</h2>
+  <p>Lucía y Martín tienen 14 años y viven en el mismo distrito, uno de los priorizados para la vacunación contra el dengue. Hoy van juntos al centro de salud.</p>
+  <p><b>Lucía tuvo dengue hace dos meses.</b> Martín no lo ha tenido nunca.</p>
+  <p><b>¿Qué va a pasar?</b></p>
+  <div class="opciones">
+    <button type="button" class="op" data-abre="ambos">Se vacunan los dos<small>Los dos cumplen la edad y viven en el distrito</small></button>
+    <button type="button" class="op" data-abre="lucia">Solo Lucía<small>Ya tuvo dengue, así que le toca protegerse del siguiente</small></button>
+    <button type="button" class="op" data-abre="martin">Solo Martín<small>Lucía queda fuera por algún motivo</small></button>
+    <button type="button" class="op" data-abre="ninguno">Ninguno de los dos<small>Les falta algún requisito</small></button>
+  </div>
+  <p class="pista" id="pistaApertura">Elige una. No te voy a decir todavía si acertaste.</p>
+  <div id="guardadaApertura" hidden>
+    <div class="veredicto">
+      <h3>Anotado</h3>
+      <p>Te devuelvo esta respuesta al final, cuando tengas con qué defenderla o con qué cambiarla. Primero hay que entender qué hace un anticuerpo.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ───────────── Paso 2 · los dos extremos ───────────── -->
+<section class="escena" data-paso="1" hidden aria-live="polite">
+  <p class="kicker">Pantalla 1 de 4 · el mecanismo</p>
+  <h2>Los dos extremos</h2>
+  <p>Todavía no hablamos de vacunas. Esto es lo que pasa en una infección normal.</p>
+  <p>El anticuerpo tiene forma de Y. Los <b>dos brazos</b> se pegan a la envoltura del virus. El <b>tallo</b> queda libre, y el macrófago lo agarra justo de ahí para tragarse lo que cuelgue del otro lado.</p>
+  <p>Mueve la perilla y mira qué pasa con el mismo virus en cada caso.</p>
+
+  <div class="ctrl">
+    <label for="n">Anticuerpos pegados al virus <b id="v-n">0</b></label>
+    <p class="pie">Cuántos hay, no de qué tipo. Todos son iguales.</p>
+    <input type="range" id="n" min="0" max="60" step="1" value="0">
+  </div>
+
+  <div class="visor">
+    <svg id="dibujo" viewBox="0 0 320 150" role="img" aria-labelledby="tituloDibujo">
+      <title id="tituloDibujo">Virus con anticuerpos pegados, junto a un macrófago</title>
+      <g id="capaVirus"></g>
+      <g id="capaMacrofago"></g>
+    </svg>
+    <div class="relato" id="relato"></div>
+  </div>
+
+  <table class="zonas">
+    <thead><tr><th>Anticuerpos</th><th>¿Bloquean?</th><th>¿Lo entregan?</th><th>Resultado</th></tr></thead>
+    <tbody>
+      <tr id="z0"><td>Ninguno</td><td class="oculta">—</td><td class="oculta">—</td><td class="oculta">riesgo de base</td></tr>
+      <tr id="z1"><td>Pocos</td><td class="oculta">no</td><td class="oculta">sí</td><td class="oculta">peor que sin nada</td></tr>
+      <tr id="z2"><td>Muchos</td><td class="oculta">sí</td><td class="oculta">sí</td><td class="oculta">protegido</td></tr>
+    </tbody>
+  </table>
+  <p class="pista" id="pistaZonas">Mueve la perilla hasta haber visto las tres situaciones de la tabla.</p>
+
+  <div id="curvaCaja" hidden>
+    <div class="veredicto">
+      <h3>Nada falló</h3>
+      <p>El anticuerpo marcó al virus, que es su trabajo. El macrófago agarró lo marcado y se lo tragó, que es el suyo. Los dos funcionaron bien, paso por paso, y el resultado fue una infección más eficiente que sin ellos. El asa funciona con <b>un solo</b> anticuerpo pegado; el bloqueo necesita <b>muchos</b>. En el medio hay asa sin bloqueo.</p>
+    </div>
+    <div class="visor">
+      <svg id="curva" viewBox="0 0 320 140" role="img" aria-label="Curva de riesgo según la cantidad de anticuerpos: sube y después baja"></svg>
+      <div class="relato">Esta es la curva que acabas de recorrer. No baja: primero sube. Y explica algo que se ve en los hospitales: <b>la segunda vez que alguien tiene dengue suele ser peor que la primera</b>, sobre todo si es con otro serotipo.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ───────────── Paso 3 · el tiempo ───────────── -->
+<section class="escena" data-paso="2" hidden aria-live="polite">
+  <p class="kicker">Pantalla 2 de 4 · el tiempo</p>
+  <h2>Nadie se queda quieto</h2>
+  <p>Los anticuerpos no duran para siempre: van bajando. Así que nadie se queda donde está en la curva.</p>
+  <ol class="orden">
+    <li><b>Elige a quién</b> vas a seguir.</li>
+    <li><b>Mueve el tiempo</b> y mira cómo se desplaza el punto sobre la curva.</li>
+    <li><b>Recién entonces</b> aprieta el botón de vacunar, para ver qué pasa en ese momento exacto.</li>
+    <li><b>Repítelo con los tres casos.</b> Cada uno responde distinto, y por una razón distinta.</li>
+  </ol>
+  <p>El orden importa. Si vuelves a mover el tiempo, el resultado se borra y hay que vacunar de nuevo.</p>
+
+  <div class="escenario">
+    <button type="button" id="esc-adulto" aria-pressed="true">Alguien que tuvo dengue</button>
+    <button type="button" id="esc-bebe" aria-pressed="false">Bebé de madre inmune</button>
+    <button type="button" id="esc-nunca" aria-pressed="false">Nunca tuvo dengue</button>
+  </div>
+
+  <div class="ctrl">
+    <label for="t">Tiempo transcurrido <b id="v-t">0 meses</b></label>
+    <p class="pie" id="pieTiempo">Desde que se curó de la infección.</p>
+    <input type="range" id="t" min="0" max="60" step="1" value="0">
+  </div>
+
+  <div class="visor">
+    <svg id="curva2" viewBox="0 0 320 140" role="img" aria-label="Posición de la persona sobre la curva de riesgo a medida que pasa el tiempo"></svg>
+    <div class="relato" id="relato2"></div>
+  </div>
+
+  <p><b>Paso 3: ¿y si le ponemos la vacuna justo ahora?</b></p>
+  <p>La que se usa en el Perú es <b>Qdenga</b>, tetravalente: lleva los cuatro serotipos a la vez, en forma de virus vivos atenuados.</p>
+  <div class="casos" id="casos" aria-live="polite"></div>
+  <div class="opciones">
+    <button type="button" class="op" id="vacunar">Vacunar en este momento</button>
+  </div>
+  <div id="resVacuna" hidden></div>
+  <p class="pista" id="pistaVacuna">Prueba la vacuna en los tres casos.</p>
+
+  <details class="despliega">
+    <summary>¿Cómo está hecha esta vacuna? (conecta con el módulo 5)</summary>
+    <p>Las cuatro cepas de la vacuna son, por dentro, <b>el mismo virus</b>: un dengue del serotipo 2 debilitado, la cepa DEN2-PDK-53. Tres de ellas llevan encima la <b>prM</b> y la <b>envoltura</b> de los serotipos 1, 3 y 4. Mismo motor, distinta carrocería.</p>
+    <p>Eso es la cuarta regla del módulo 5 aplicada como ingeniería. Lo único que hace falta cambiar es <b>lo que el anticuerpo ve</b>, que es la envoltura. La cápside y toda la maquinaria de NS1 a NS5 se quedan siendo del serotipo 2, porque nadie las mira desde afuera.</p>
+    <p>Y explica por qué la protección no sale pareja: el componente del serotipo 2 es un dengue 2 completo, y los otros tres solo llevan su disfraz. La respuesta se inclina hacia el serotipo 2. Por eso cada dosis no lleva la misma cantidad de los cuatro: lleva <b>menos</b> del serotipo 2, que de por sí domina, y <b>más</b> del 4, que es el que peor responde.</p>
+  </details>
+</section>
+
+<!-- ───────────── Paso 4 · la población ───────────── -->
+<section class="escena" data-paso="3" hidden aria-live="polite">
+  <p class="kicker">Pantalla 3 de 4 · la población</p>
+  <h2>Por qué solo en algunos distritos</h2>
+  <p>En el Perú la vacuna no se pone en todo el país: solo en <b>distritos priorizados</b>, y a personas de <b>6 a 20 años</b>. Acá vas a descubrir por qué, moviendo dos perillas sobre un grupo de cien personas.</p>
+
+  <div class="ctrl">
+    <label for="sp">Seroprevalencia a los 9 años <b id="v-sp">35%</b></label>
+    <p class="pie">Qué proporción ya se infectó alguna vez, a esa edad, en esta zona.</p>
+    <input type="range" id="sp" min="5" max="95" step="5" value="35">
+  </div>
+  <div class="ctrl">
+    <label for="ed">Edad del grupo que vacunas <b id="v-ed">10 años</b></label>
+    <p class="pie">A más años vividos en la zona, más probable es haberse infectado ya.</p>
+    <input type="range" id="ed" min="5" max="20" step="1" value="10">
+  </div>
+
+  <div class="visor">
+    <div class="puntos" id="poblacion"></div>
+    <div class="leyenda">
+      <span><i style="background:#5fe3c0"></i>protección amplia</span>
+      <span><i style="background:#ffc247"></i>protección parcial</span>
+    </div>
+    <div class="saldo" id="saldo"><b id="saldoNum">—</b><span id="saldoTexto"></span></div>
+    <div class="relato" id="relato3"></div>
+  </div>
+
+  <p class="pista" id="pistaPoblacion">Busca una zona donde casi todos queden con protección amplia, y otra donde la mayoría quede solo con protección parcial.</p>
+  <div id="hallazgoPoblacion" hidden>
+    <div class="veredicto">
+      <h3>Ahí está la razón de las dos reglas</h3>
+      <p>La vacuna rinde más donde <b>la mayoría ya se infectó antes</b>, y eso ocurre justamente en los distritos con más transmisión. La edad hace lo mismo sin mover un metro en el mapa: a los 20 años hay mucha más gente ya expuesta que a los 6.</p>
+      <p>Por eso el Minsa prioriza distritos y fija un rango de edad, en vez de vacunar a todo el país por igual. No es solo cuestión de presupuesto: es dónde la misma dosis hace más.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ───────────── Paso 5 · las reglas ───────────── -->
+<section class="escena" data-paso="4" hidden aria-live="polite">
+  <p class="kicker">Pantalla 4 de 4 · las reglas</p>
+  <h2>De dónde sale cada requisito</h2>
+  <p>Estas son condiciones reales de la campaña del Minsa. Ninguna es arbitraria: todas salen de lo que acabas de ver. Elige la razón de cada una.</p>
+
+  <div class="reglas" id="listaReglas"></div>
+  <p class="pista" id="pistaReglas">Responde las cuatro para seguir.</p>
+
+  <div class="aviso">
+    <h3>Las condiciones de la campaña</h3>
+    <p>Vacunación gratuita, <b>dos dosis separadas por tres meses</b>, para personas de <b>6 a 20 años</b> que vivan en un <b>distrito priorizado</b> (se acredita con el DNI o con más de 30 días de residencia), más personal de salud de hasta 59 años en esas zonas.</p>
+    <p>Quedan fuera las <b>gestantes</b> y las <b>personas inmunosuprimidas</b>. Y quien tuvo dengue debe <b>esperar 6 meses</b> desde su recuperación.</p>
+    <p>No se pide ninguna prueba de sangre previa para saber si la persona ya tuvo dengue.</p>
+  </div>
+</section>
+
+<!-- ───────────── Paso 6 · cierre ───────────── -->
+<section class="escena" data-paso="5" hidden aria-live="polite">
+  <p class="kicker">Terminado</p>
+  <h2>Vuelta a los dos hermanos</h2>
+  <div id="cierreApertura"></div>
+  <p>Hoy se vacuna <b>solo Martín</b>. Los dos tienen la edad y viven en el distrito, pero Lucía tuvo dengue hace dos meses y le faltan cuatro para cumplir los seis de espera.</p>
+  <p>Y fíjate en lo que eso significa: la regla deja esperando justamente a la persona que <b>más cerca está del peligro</b>, porque Lucía ya está cebada y es a ella a quien una segunda infección podría golpear más fuerte. No es un descuido. Sus anticuerpos recientes todavía están altos y la protegen por ahora; el problema aparecerá más adelante, cuando bajen, y para entonces ya podrá vacunarse.</p>
+  <p>Martín, en cambio, no tiene nada que lo proteja hoy. La vacuna le va a dar protección demostrada frente a dos de los cuatro serotipos, y frente a los otros dos no se demostró. Es menos de lo que uno quisiera, y es bastante más que nada.</p>
+
+  <div class="veredicto">
+    <h3>Lo que hay que decir en voz alta</h3>
+    <p>Ninguna de las dos decisiones es perfecta, y las dos son defendibles. Discutir eso vale más que memorizar el reglamento.</p>
+  </div>
+  <div class="opciones" style="margin-top:16px">
+    <button type="button" class="op" id="reiniciar">Empezar de nuevo</button>
+  </div>
+</section>
+
+<button class="avanzar" id="sig" type="button" disabled>Siguiente</button>
+
+<section class="nota">
+  <h2>El hilo de toda la clase</h2>
+  <p class="hilo">módulo 2: el PAM evita que Cas9 corte su propio archivo<br>módulo 4: archivar más recuerdos puede empeorar la defensa<br>módulo 6: el anticuerpo le entrega el virus al macrófago</p>
+  <p>Son tres formas de la misma idea: <b>en todo sistema inmune, el poder y el peligro son la misma propiedad</b>. Lo que permite destruir a un invasor es lo que permite destruirse a uno mismo, o ser usado por el invasor. No son fallas de diseño: son la cara b de la misma capacidad.</p>
+  <p>Una honestidad, para que nadie se quede con una analogía bonita y falsa: los mecanismos <b>no</b> son equivalentes. El PAM resuelve un problema de distinguir lo propio de lo ajeno. La agravación por anticuerpos es un problema de cantidad insuficiente. Lo que se repite es la forma del dilema, no la maquinaria.</p>
+
+  <h2 style="margin-top:22px">Sobre los datos</h2>
+  <p><b>Las condiciones de la campaña</b> corresponden a la vacunación contra el dengue del Minsa vigente a diciembre de 2026, y pueden cambiar. Para un caso real hay que confirmarlas en el establecimiento de salud, que además evalúa cada persona.</p>
+  <p><b>Los números de las simulaciones son didácticos.</b> Las proporciones entre variables son razonables y el sentido de cada efecto es el real, pero las cifras no reproducen mediciones de un estudio concreto. Sirven para razonar, no para citar.</p>
+  <p><b>La composición de la vacuna</b> (esqueleto DEN2-PDK-53 con los genes prM y E de los serotipos 1, 3 y 4, y cantidades distintas de cada cepa por dosis) está en la ficha técnica europea de Qdenga, y coincide con la ficha del laboratorio.</p>
+  <p><b>Sobre la protección parcial:</b> en personas sin dengue previo, la eficacia quedó demostrada frente a los serotipos 1 y 2, y no se demostró frente al 3 y al 4. Eso es falta de evidencia de protección, no evidencia de daño: con esta vacuna no se ha identificado la señal de agravación. Conviene decirlo tal cual en clase, porque es la confusión más fácil de cometer.</p>
+  <p><a href="nivel-5.html">← Volver al módulo 5</a> · <a href="index.html">Los seis módulos</a></p>
+</section>
+
+</main>
+<script>
+// ───────── Modelo compartido ─────────
+// El anticuerpo hace dos cosas con umbrales distintos:
+//   entrega (tallo): satura rápido, basta uno pegado.
+//   bloqueo (brazos): necesita cubrir buena parte de la superficie.
+const BASE = 10, NMAX = 60;
+const entrega = n => Math.min(1, n / 12);
+const ocupacion = n => Math.min(1, n / NMAX);
+const bloqueo = n => Math.max(0, Math.min(1, (ocupacion(n) - 0.30) / 0.30));
+const infeccion = n => BASE * (1 + 4 * entrega(n)) * (1 - bloqueo(n));
+const zonaDe = n => n === 0 ? 0 : (infeccion(n) > BASE ? 1 : 2);
+
+const el = id => document.getElementById(id);
+const PASOS = 6;
+const CLAVE = "vacuna-modulo-6";
+let paso = 0;
+let estado = { i:0, apertura:null, zonas:[], vacunados:[], coberturas:[], reglas:[] };
+
+function guardar(){ try { localStorage.setItem(CLAVE, JSON.stringify(estado)); } catch(e){} }
+
+// ───────── Navegación ─────────
+function pintarPasos(){
+  el("pasos").innerHTML = Array.from({length:PASOS}, (_,k) =>
+    '<span class="paso-marca ' + (k < paso ? "hecho" : k === paso ? "ahora" : "") + '"></span>').join("");
+  el("contador").textContent = paso < PASOS - 1 ? "Paso " + (paso+1) + " / " + PASOS : "Terminado";
+}
+
+function mostrarPaso(){
+  document.querySelectorAll(".escena[data-paso]").forEach(s => {
+    s.hidden = Number(s.dataset.paso) !== paso;
+  });
+  el("sig").hidden = paso === PASOS - 1;
+  el("sig").textContent = paso === PASOS - 2 ? "Ver el cierre" : "Siguiente";
+  pintarPasos();
+  revisarPermiso();
+  if (paso === PASOS - 1) prepararCierre();
+}
+
+function revisarPermiso(){
+  let listo = false;
+  if (paso === 0) listo = estado.apertura !== null;
+  else if (paso === 1) listo = estado.zonas.length === 3;
+  else if (paso === 2) listo = ["adulto","bebe","nunca"].every(k => estado.vacunados.includes(k));
+  else if (paso === 3) listo = estado.coberturas.includes("alta") && estado.coberturas.includes("baja");
+  else if (paso === 4) listo = estado.reglas.length === REGLAS.length;
+  el("sig").disabled = !listo;
+}
+
+el("sig").addEventListener("click", () => {
+  if (paso < PASOS - 1) {
+    paso++;
+    // Al llegar al cierre se marca como terminado, para que el índice lo muestre así.
+    estado.i = paso === PASOS - 1 ? PASOS : paso;
+    guardar(); mostrarPaso(); window.scrollTo({top:0,behavior:"smooth"});
+  }
+});
+
+// ───────── Paso 1 · apertura ─────────
+document.querySelectorAll("[data-abre]").forEach(b => {
+  b.addEventListener("click", () => {
+    estado.apertura = b.dataset.abre;
+    document.querySelectorAll("[data-abre]").forEach(x => x.classList.toggle("elegida", x === b));
+    el("pistaApertura").hidden = true;
+    el("guardadaApertura").hidden = false;
+    guardar(); revisarPermiso();
+  });
+});
+
+// ───────── Paso 2 · los dos extremos ─────────
+function dibujarVirus(n){
+  const cx = 78, cy = 72, r = 30;
+  let s = '<circle cx="'+cx+'" cy="'+cy+'" r="'+r+'" fill="#4a1a26" stroke="#ff5d7a" stroke-width="1.5"/>';
+  s += '<text x="'+cx+'" y="'+(cy+4)+'" text-anchor="middle" font-size="10" fill="#ff5d7a" font-family="monospace">virus</text>';
+  for (let k = 0; k < n; k++) {
+    const a = (k / NMAX) * Math.PI * 2 - Math.PI/2;
+    const x1 = cx + Math.cos(a)*r, y1 = cy + Math.sin(a)*r;
+    const x2 = cx + Math.cos(a)*(r+9), y2 = cy + Math.sin(a)*(r+9);
+    const px = -Math.sin(a)*3.5, py = Math.cos(a)*3.5;
+    s += '<line x1="'+x1.toFixed(1)+'" y1="'+y1.toFixed(1)+'" x2="'+x2.toFixed(1)+'" y2="'+y2.toFixed(1)+'" stroke="#e08ad8" stroke-width="1.6"/>';
+    s += '<line x1="'+(x2+px).toFixed(1)+'" y1="'+(y2+py).toFixed(1)+'" x2="'+(x2-px).toFixed(1)+'" y2="'+(y2-py).toFixed(1)+'" stroke="#e08ad8" stroke-width="1.6"/>';
+  }
+  el("capaVirus").innerHTML = s;
+
+  const mx = 238, my = 72;
+  let m = '<circle cx="'+mx+'" cy="'+my+'" r="38" fill="#0f2a24" stroke="#5fe3c0" stroke-width="1.5"/>';
+  m += '<text x="'+mx+'" y="'+(my+4)+'" text-anchor="middle" font-size="10" fill="#5fe3c0" font-family="monospace">macrófago</text>';
+  for (let k = 0; k < 8; k++) {
+    const a = k/8 * Math.PI*2;
+    const x1 = mx + Math.cos(a)*38, y1 = my + Math.sin(a)*38;
+    const x2 = mx + Math.cos(a)*44, y2 = my + Math.sin(a)*44;
+    m += '<line x1="'+x1.toFixed(1)+'" y1="'+y1.toFixed(1)+'" x2="'+x2.toFixed(1)+'" y2="'+y2.toFixed(1)+'" stroke="#5fe3c0" stroke-width="2.5" stroke-linecap="round" opacity="'+(n>0?1:.3)+'"/>';
+  }
+  m += '<text x="'+mx+'" y="'+(my+66)+'" text-anchor="middle" font-size="9" fill="#8ba6a1" font-family="monospace">' +
+       (n > 0 ? "agarra el tallo" : "nada que agarrar") + '</text>';
+  m += '<text x="78" y="'+(my+66)+'" text-anchor="middle" font-size="9" fill="#8ba6a1" font-family="monospace">' +
+       (n === 0 ? "sin anticuerpos" : "cubierto " + Math.round(ocupacion(n)*100) + "%") + '</text>';
+  el("capaMacrofago").innerHTML = m;
+}
+
+function verZona(n){
+  const z = zonaDe(n), inf = Math.round(infeccion(n));
+  dibujarVirus(n);
+  let txt, clase, final;
+  if (z === 0) {
+    txt = "No hay anticuerpos. El virus entra por su puerta normal, y nada más.";
+    clase = "base"; final = "Células infectadas: " + inf + " · riesgo de base";
+  } else if (z === 1) {
+    txt = "Los brazos no alcanzan a cubrir la superficie, así que el virus sigue funcionando. Pero el tallo asoma, el macrófago lo agarra y se lo traga vivo. Adentro, el virus se escapa de la burbuja y se replica.";
+    clase = "agrava"; final = "Células infectadas: " + inf + " · peor que sin anticuerpos";
+  } else {
+    txt = "Ahora los brazos cubren lo suficiente como para bloquear la fusión. El macrófago se lo traga igual, pero el virus ya no puede escapar de la burbuja y lo destruye.";
+    clase = "protege"; final = "Células infectadas: " + inf + " · protegido";
+  }
+  el("relato").innerHTML = txt + '<span class="final ' + clase + '">' + final + "</span>";
+
+  el("z" + z).classList.add("visto");
+  el("z" + z).querySelectorAll(".oculta").forEach(td => td.classList.remove("oculta"));
+  if (!estado.zonas.includes(z)) { estado.zonas.push(z); guardar(); }
+  if (estado.zonas.length === 3) {
+    el("pistaZonas").hidden = true;
+    el("curvaCaja").hidden = false;
+    dibujarCurva("curva", null);
+  }
+  revisarPermiso();
+}
+
+function dibujarCurva(idSvg, marcaN){
+  const W = 320, H = 140, mx = 34, my = 16, ancho = W - mx - 12, alto = H - my - 26;
+  const maxInf = 50;
+  const px = n => mx + (n / NMAX) * ancho;
+  const py = v => my + alto - (v / maxInf) * alto;
+  let pts = [];
+  for (let n = 0; n <= NMAX; n++) pts.push(px(n).toFixed(1) + "," + py(infeccion(n)).toFixed(1));
+
+  let s = '<line x1="'+mx+'" y1="'+(my+alto)+'" x2="'+(mx+ancho)+'" y2="'+(my+alto)+'" stroke="#1c312e"/>';
+  s += '<line x1="'+mx+'" y1="'+my+'" x2="'+mx+'" y2="'+(my+alto)+'" stroke="#1c312e"/>';
+  s += '<line x1="'+mx+'" y1="'+py(BASE).toFixed(1)+'" x2="'+(mx+ancho)+'" y2="'+py(BASE).toFixed(1)+'" stroke="#8ba6a1" stroke-width="1" stroke-dasharray="3 3" opacity=".6"/>';
+  s += '<text x="'+(mx+ancho)+'" y="'+(py(BASE)-5).toFixed(1)+'" text-anchor="end" font-size="9" fill="#8ba6a1" font-family="monospace">riesgo de base</text>';
+  s += '<polyline points="'+pts.join(" ")+'" fill="none" stroke="#e08ad8" stroke-width="2.2"/>';
+  s += '<text x="'+mx+'" y="'+(H-6)+'" font-size="9" fill="#8ba6a1" font-family="monospace">0 anticuerpos</text>';
+  s += '<text x="'+(mx+ancho)+'" y="'+(H-6)+'" text-anchor="end" font-size="9" fill="#8ba6a1" font-family="monospace">muchos</text>';
+  s += '<text x="6" y="'+(my+8)+'" font-size="9" fill="#8ba6a1" font-family="monospace">riesgo</text>';
+  if (marcaN !== null && marcaN !== undefined) {
+    const v = infeccion(marcaN);
+    const color = marcaN === 0 ? "#8ba6a1" : v > BASE ? "#ff5d7a" : "#5fe3c0";
+    s += '<circle cx="'+px(marcaN).toFixed(1)+'" cy="'+py(v).toFixed(1)+'" r="5" fill="'+color+'"/>';
+  }
+  el(idSvg).innerHTML = s;
+}
+
+el("n").addEventListener("input", () => {
+  const n = Number(el("n").value);
+  el("v-n").textContent = n;
+  verZona(n);
+});
+
+// ───────── Paso 3 · el tiempo ─────────
+const ESCENARIOS = {
+  adulto: { n0:60, tau:18, max:60, pie:"Desde que se curó de la infección.", previo:true },
+  bebe:   { n0:75, tau:4.2, max:24, pie:"Desde que nació. Los anticuerpos son prestados de la madre.", previo:false },
+  nunca:  { n0:0, tau:1, max:60, pie:"No hay nada que decaiga: siempre está en cero.", previo:false }
+};
+let escActual = "adulto";
+const nivelEn = t => ESCENARIOS[escActual].n0 === 0 ? 0 : ESCENARIOS[escActual].n0 * Math.exp(-t / ESCENARIOS[escActual].tau);
+
+function verTiempo(){
+  const e = ESCENARIOS[escActual], t = Number(el("t").value), n = nivelEn(t);
+  el("v-t").textContent = t + " meses";
+  el("pieTiempo").textContent = e.pie;
+  dibujarCurva("curva2", n);
+  const inf = Math.round(infeccion(n));
+  let txt, clase, final;
+  if (n < 0.5) {
+    txt = "Sin anticuerpos. Si se infecta ahora, será una primera infección, que suele ser leve.";
+    clase = "base"; final = "Riesgo de base";
+  } else if (infeccion(n) > BASE) {
+    txt = "Le quedan anticuerpos, pero ya no alcanzan para bloquear. Están en la zona donde funcionan como asa y no como barrera.";
+    clase = "agrava"; final = "Células infectadas si se infecta ahora: " + inf + " · zona de agravación";
+  } else {
+    txt = "Todavía tiene anticuerpos suficientes para bloquear. Está protegido por ahora.";
+    clase = "protege"; final = "Células infectadas si se infecta ahora: " + inf + " · protegido";
+  }
+  if (escActual === "bebe" && t >= 5 && t <= 10) {
+    txt += " Esta es la ventana donde se concentran los casos graves en lactantes: niños con su primera infección, que se comporta como una segunda.";
+  }
+  el("relato2").innerHTML = txt + '<span class="final ' + clase + '">' + final + "</span>";
+  // El botón dice en qué momento se vacuna, para que quede claro que primero se fija el tiempo.
+  el("vacunar").textContent = escActual === "nunca" ? "Vacunar a esta persona" : "Vacunar en el mes " + t;
+  el("resVacuna").hidden = true;
+}
+
+function elegirEscenario(k){
+  escActual = k;
+  ["adulto","bebe","nunca"].forEach(x => el("esc-"+x).setAttribute("aria-pressed", String(x === k)));
+  el("t").max = ESCENARIOS[k].max;
+  el("t").value = 0;
+  verTiempo();
+}
+["adulto","bebe","nunca"].forEach(k => el("esc-"+k).addEventListener("click", () => elegirEscenario(k)));
+el("t").addEventListener("input", verTiempo);
+
+function fichasSerotipo(amplia){
+  return '<div class="serotipos">' + [1,2,3,4].map(s => {
+    const si = amplia || s <= 2;
+    return '<div class="st ' + (si ? "si" : "duda") + '"><b>DENV-' + s + '</b><span>' +
+      (si ? "protegido" : "no demostrado") + "</span></div>";
+  }).join("") + "</div>";
+}
+
+const NOMBRES = { adulto:"quien ya tuvo dengue", bebe:"el bebé", nunca:"quien nunca tuvo dengue" };
+const CORTOS = { adulto:"Ya tuvo dengue", bebe:"Bebé", nunca:"Nunca tuvo" };
+
+// El avance se muestra en tres casillas, para que se vea qué caso ya contó.
+// Sin esto, un caso que responde "no corresponde" parece un error y no un resultado.
+function pistaCasos(){
+  const faltan = ["adulto","bebe","nunca"].filter(k => !estado.vacunados.includes(k));
+  el("casos").innerHTML = ["adulto","bebe","nunca"].map(k => {
+    const hecho = estado.vacunados.includes(k);
+    return '<div class="caso' + (hecho ? " hecho" : "") + '"><b>' + (hecho ? "✓" : "·") +
+      '</b><span>' + CORTOS[k] + "</span></div>";
+  }).join("");
+  const p = el("pistaVacuna");
+  if (!faltan.length) { p.hidden = true; return; }
+  p.hidden = false;
+  p.textContent = "Para seguir, prueba la vacuna en los tres casos. Te falta " +
+    (faltan.length === 1 ? faltan.map(k => NOMBRES[k])[0]
+      : faltan.map(k => NOMBRES[k]).slice(0,-1).join(", ") + " y " + NOMBRES[faltan[faltan.length-1]]) + ".";
+}
+
+el("vacunar").addEventListener("click", () => {
+  const e = ESCENARIOS[escActual], t = Number(el("t").value), n = nivelEn(t);
+  const caja = el("resVacuna");
+  caja.hidden = false;
+
+  // Regla del Minsa: tras un dengue hay que esperar 6 meses. Este intento no cuenta.
+  if (escActual === "adulto" && t < 6) {
+    caja.innerHTML = '<div class="veredicto no"><h3>Todavía no se puede</h3><p>Tuvo dengue hace ' + t +
+      ' ' + (t === 1 ? "mes" : "meses") + ', y el Minsa pide <b>esperar 6 meses</b> desde la recuperación. ' +
+      'Fíjate en el punto: por ahora sus propios anticuerpos están altos y la protegen. ' +
+      'Adelanta el tiempo más allá del mes 6 y vuelve a intentarlo. ' +
+      '<b>Este intento todavía no cuenta.</b></p></div>';
+    return;
+  }
+
+  // La campaña empieza a los 6 años, así que al bebé no le corresponde.
+  // Es una respuesta válida, no un error: cuenta como caso probado.
+  if (escActual === "bebe") {
+    caja.innerHTML = '<div class="veredicto"><h3>A esta edad no corresponde</h3><p>La campaña del Minsa ' +
+      'empieza a los <b>6 años</b>, así que un bebé no se vacuna. Y mira lo que eso significa: la ventana de ' +
+      'riesgo que acabas de ver es real y no se resuelve con la vacuna. Se resuelve evitando las picaduras y ' +
+      'llegando a tiempo al centro de salud si hay fiebre.</p><p><b>Este caso ya quedó probado.</b> ' +
+      'Que la respuesta sea "no corresponde" también es una respuesta.</p></div>';
+  } else {
+    const amplia = e.previo;
+    dibujarCurva("curva2", 52);
+    caja.innerHTML = '<div class="veredicto ' + (amplia ? "ok" : "") + '"><h3>' +
+      (amplia ? "Protección amplia" : "Protección parcial") + "</h3><p>" +
+      (amplia
+        ? "Acá la vacuna actúa sobre una respuesta que ya existía y la extiende a los cuatro serotipos. Pasa de " +
+          Math.round(infeccion(n)) + " a " + Math.round(infeccion(52)) + " células infectadas, y sale de la zona de agravación."
+        : "Sin una infección previa que reforzar, la eficacia quedó demostrada frente a los serotipos 1 y 2, y <b>no se demostró</b> frente al 3 y al 4. Ojo con la lectura: eso es falta de evidencia de protección, no evidencia de daño. Con esta vacuna no se ha identificado la señal de agravación.") +
+      "</p></div>" + fichasSerotipo(amplia);
+  }
+
+  if (!estado.vacunados.includes(escActual)) { estado.vacunados.push(escActual); guardar(); }
+  pistaCasos();
+  revisarPermiso();
+});
+
+// ───────── Paso 4 · la población ─────────
+function verPoblacion(){
+  const s9 = Number(el("sp").value) / 100, edad = Number(el("ed").value);
+  el("v-sp").textContent = Math.round(s9*100) + "%";
+  el("v-ed").textContent = edad + " años";
+  // Fuerza de infección constante deducida de la seroprevalencia a los 9 años.
+  const lambda = -Math.log(1 - s9) / 9;
+  const s = 1 - Math.exp(-lambda * edad);
+  const amplia = Math.round(s * 100), parcial = 100 - amplia;
+
+  let puntos = [];
+  for (let k = 0; k < 100; k++) puntos.push(k < amplia ? "amplia" : "parcial");
+  el("poblacion").innerHTML = puntos.map(c => '<span class="pt ' + c + '"></span>').join("");
+
+  el("saldoNum").textContent = amplia;
+  el("saldo").className = "saldo" + (amplia < 50 ? " pocos" : "");
+  el("saldoTexto").textContent = "de cada 100 quedan con protección amplia";
+  el("relato3").innerHTML = "A los " + edad + " años, en esta zona, ya se infectaron <b>" + amplia +
+    " de cada 100</b>. A " + (amplia === 1 ? "esa" : "esas") + " la vacuna " + (amplia === 1 ? "la" : "las") +
+    " deja protegida" + (amplia === 1 ? "" : "s") + " frente a los cuatro serotipos. " +
+    (parcial === 0 ? "No queda nadie con protección parcial."
+      : parcial === 1 ? "La otra <b>1</b> queda con protección demostrada solo frente a dos."
+      : "Las otras <b>" + parcial + "</b> quedan con protección demostrada solo frente a dos.");
+
+  const etiqueta = amplia >= 70 ? "alta" : amplia <= 40 ? "baja" : null;
+  if (etiqueta && !estado.coberturas.includes(etiqueta)) { estado.coberturas.push(etiqueta); guardar(); }
+  if (estado.coberturas.includes("alta") && estado.coberturas.includes("baja")) {
+    el("pistaPoblacion").hidden = true;
+    el("hallazgoPoblacion").hidden = false;
+  }
+  revisarPermiso();
+}
+el("sp").addEventListener("input", verPoblacion);
+el("ed").addEventListener("input", verPoblacion);
+
+// ───────── Paso 5 · las reglas ─────────
+const REGLAS = [
+  { t:"Solo en distritos priorizados",
+    ops:[
+      { t:"Porque ahí la mayoría ya tuvo dengue, y la vacuna rinde más", bien:true,
+        e:"Eso es. En los distritos con más transmisión hay más gente ya expuesta, y es en ellos donde la vacuna da protección amplia. La misma dosis hace más." },
+      { t:"Porque el mosquito solo vive en esos distritos", bien:false,
+        e:"No: el mosquito está en muchos más sitios de los que están priorizados. Lo que define la lista es cuánta transmisión hubo, no solo si hay zancudos." },
+      { t:"Porque son los distritos con menos acceso a hospitales", bien:false,
+        e:"Puede coincidir, pero no es el criterio. La razón está en la biología que acabas de ver: la vacuna rinde distinto según cuánta gente ya se infectó." }
+    ] },
+  { t:"De 6 a 20 años",
+    ops:[
+      { t:"Porque a esa edad ya es probable haberse infectado, y el riesgo sigue por delante", bien:true,
+        e:"Correcto. La edad estima lo mismo que el lugar: la probabilidad de exposición previa. Y a esa edad todavía quedan muchos años de exposición por delante." },
+      { t:"Porque la vacuna es peligrosa en adultos", bien:false,
+        e:"No. Los estudios incluyeron de 4 a 60 años, y en el Perú se vacuna también a personal de salud de hasta 59. El rango no sale de un peligro, sale de dónde rinde más." },
+      { t:"Porque los menores de 6 años no tienen sistema inmune maduro", bien:false,
+        e:"Lo tienen, aunque responde distinto. El motivo del corte tiene que ver con la evidencia disponible y con dónde está el mayor beneficio, no con que no sirva de nada." }
+    ] },
+  { t:"No se vacuna a gestantes ni a personas inmunosuprimidas",
+    ops:[
+      { t:"Porque está hecha con virus vivos atenuados", bien:true,
+        e:"Exacto, y es una regla general de ese tipo de vacunas. Un virus debilitado se multiplica un poco para enseñarle al sistema inmune; en alguien con las defensas disminuidas eso deja de ser seguro." },
+      { t:"Porque los anticuerpos pasan al bebé y lo perjudican", bien:false,
+        e:"Los anticuerpos de la madre sí pasan al bebé, y eso lo viste en la pantalla del tiempo. Pero el motivo de excluir a las gestantes es otro: la vacuna lleva virus vivos." },
+      { t:"Porque en el embarazo no funciona", bien:false,
+        e:"La razón no es de eficacia, es de seguridad: se trata de una vacuna de virus vivos atenuados." }
+    ] },
+  { t:"No se pide ninguna prueba de sangre previa",
+    ops:[
+      { t:"Porque en esos distritos la mayoría ya se infectó, y la prueba fallaría en muchos casos", bien:true,
+        e:"Las dos cosas. En zonas de alta transmisión la mayoría ya es seropositiva, así que tamizar cambiaría poco. Y una prueba imperfecta aplicada a mucha gente produce bastantes resultados equivocados, que además se concentran en el grupo menos frecuente." },
+      { t:"Porque no existe ninguna prueba que lo detecte", bien:false,
+        e:"Sí existen pruebas serológicas. La decisión de no usarlas en la campaña es de criterio, no de falta de herramientas." },
+      { t:"Porque da lo mismo haber tenido dengue o no", bien:false,
+        e:"No da lo mismo, y eso lo acabas de ver: la protección que logra la vacuna es distinta en cada caso. Lo que ocurre es que, a nivel de campaña, tamizar a todos no compensa." }
+    ] }
+];
+let ordenOps = [];
+
+function barajar(n){
+  const a = Array.from({length:n}, (_,k) => k);
+  for (let k = a.length - 1; k > 0; k--) { const j = Math.floor(Math.random()*(k+1)); const t=a[k]; a[k]=a[j]; a[j]=t; }
+  return a;
+}
+
+function pintarReglas(){
+  ordenOps = REGLAS.map(r => barajar(r.ops.length));
+  el("listaReglas").innerHTML = REGLAS.map((r, i) =>
+    '<div class="regla-item" id="regla-' + i + '"><h3>' + (i+1) + '. ' + r.t + '</h3>' +
+    '<div class="opciones">' + ordenOps[i].map(k =>
+      '<button type="button" class="op" data-regla="' + i + '" data-op="' + k + '">' + r.ops[k].t + "</button>").join("") +
+    "</div></div>").join("");
+  el("listaReglas").querySelectorAll("[data-regla]").forEach(b =>
+    b.addEventListener("click", () => responderRegla(Number(b.dataset.regla), Number(b.dataset.op), b)));
+}
+
+function responderRegla(i, k, boton){
+  const r = REGLAS[i], o = r.ops[k], caja = el("regla-" + i);
+  if (caja.classList.contains("resuelta")) return;
+  boton.classList.add(o.bien ? "ok" : "err");
+  const previo = caja.querySelector(".veredicto");
+  if (previo) previo.remove();
+  caja.insertAdjacentHTML("beforeend",
+    '<div class="veredicto ' + (o.bien ? "ok" : "no") + '"><h3>' + (o.bien ? "Correcto" : "No es esa") +
+    "</h3><p>" + o.e + "</p></div>");
+  if (o.bien) {
+    caja.classList.add("resuelta");
+    caja.querySelectorAll("[data-regla]").forEach(x => { x.disabled = true; });
+    if (!estado.reglas.includes(i)) { estado.reglas.push(i); guardar(); }
+    if (estado.reglas.length === REGLAS.length) el("pistaReglas").hidden = true;
+  } else {
+    boton.disabled = true;
+  }
+  revisarPermiso();
+}
+
+// ───────── Paso 6 · cierre ─────────
+const CIERRES = {
+  ambos: { t:"Elegiste que se vacunan los dos", p:"Es la respuesta más común, porque los dos cumplen la edad y viven en el distrito priorizado. Falta un requisito que no tiene que ver con ninguna de las dos cosas." },
+  lucia: { t:"Elegiste solo a Lucía", p:"Tiene una lógica atendible: ella ya está cebada y es a quien una segunda infección podría golpear más fuerte. Pero por eso mismo la regla dice otra cosa." },
+  martin: { t:"Elegiste solo a Martín", p:"Acertaste. Y si fue por intuición, ahora tienes el motivo exacto: la espera de seis meses." },
+  ninguno: { t:"Elegiste que no se vacuna ninguno", p:"Te faltó poco: uno de los dos sí queda fuera hoy, pero el otro cumple todos los requisitos." }
+};
+function prepararCierre(){
+  const a = estado.apertura;
+  const c = CIERRES[a];
+  el("cierreApertura").innerHTML = !c ? "" :
+    '<div class="veredicto ' + (a === "martin" ? "ok" : "") + '"><h3>' + c.t + "</h3><p>" + c.p + "</p></div>";
+}
+
+el("reiniciar").addEventListener("click", () => {
+  estado = { i:0, apertura:null, zonas:[], vacunados:[], coberturas:[], reglas:[] };
+  guardar();
+  paso = 0;
+  document.querySelectorAll("[data-abre]").forEach(x => x.classList.remove("elegida"));
+  el("pistaApertura").hidden = false; el("guardadaApertura").hidden = true;
+  el("curvaCaja").hidden = true; el("pistaZonas").hidden = false;
+  ["z0","z1","z2"].forEach(z => { el(z).classList.remove("visto");
+    el(z).querySelectorAll("td:not(:first-child)").forEach(td => td.classList.add("oculta")); });
+  el("n").value = 0; el("v-n").textContent = "0"; verZona(0);
+  el("resVacuna").hidden = true; elegirEscenario("adulto"); pistaCasos();
+  el("pistaPoblacion").hidden = false; el("hallazgoPoblacion").hidden = true;
+  el("sp").value = 35; el("ed").value = 10; verPoblacion();
+  el("pistaReglas").hidden = false; pintarReglas();
+  mostrarPaso();
+  window.scrollTo({top:0,behavior:"smooth"});
+});
+
+// ───────── Arranque ─────────
+// El estado se limpia ANTES de los primeros dibujos, para que lo que queda en pantalla
+// al llegar (la situación sin anticuerpos, la cobertura inicial) cuente como ya visto.
+estado = { i:0, apertura:null, zonas:[], vacunados:[], coberturas:[], reglas:[] };
+verZona(0);
+elegirEscenario("adulto");
+pistaCasos();
+verPoblacion();
+pintarReglas();
+mostrarPaso();
+</script>
+</body>
+</html>
